@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS Construction — Cash Sprint Board · Phase 1</title>
+<style>
+  @font-face { font-family: "Playfair"; src: url("../../fonts/PlayfairDisplay.ttf"); }
+  @font-face { font-family: "Playfair"; font-style: italic; src: url("../../fonts/PlayfairDisplay-Italic.ttf"); }
+  @font-face { font-family: "Marcellus"; src: url("../../fonts/Marcellus-Regular.ttf"); }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Arial","Helvetica",sans-serif; font-size: 10pt; line-height: 1.6; color: #2b3138; background: #faf8f2; }
+  header { background: #11161c; color: #f4efe2; padding: 18pt 20pt 14pt; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12pt; flex-wrap: wrap; }
+  .lockup { display: flex; align-items: center; gap: 10pt; }
+  .ds-mark { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1.1pt solid #dca62c; color: #dca62c; font-family: "Arial"; font-size: 12pt; font-weight: 700; letter-spacing: .4pt; transform: skew(-8deg); }
+  .ds-words strong { display: block; font-family: "Playfair", serif; font-size: 15pt; letter-spacing: 1.6pt; color: #f4efe2; }
+  .ds-words small { display: block; margin-top: 2pt; font-family: "Arial"; font-size: 6.4pt; letter-spacing: 1.8pt; text-transform: uppercase; color: #dca62c; }
+  h1 { font-family: "Playfair", serif; font-weight: 700; font-size: 22pt; color: #f4efe2; margin: 0; }
+  .sub { font-size: 8.4pt; letter-spacing: 2pt; text-transform: uppercase; color: #b78b2a; margin-top: 4pt; }
+  nav { display: flex; gap: 6pt; margin-top: 14pt; flex-wrap: wrap; }
+  nav button { font: inherit; font-size: 9.6pt; padding: 8pt 14pt; background: transparent; color: #cfc8b8; border: 0.6pt solid #3a4350; border-radius: 999px; cursor: pointer; }
+  nav button.active { background: #dca62c; border-color: #dca62c; color: #11161c; font-weight: 700; }
+  main { padding: 18pt 20pt; max-width: 1100px; margin: 0 auto; }
+  section { display: none; }
+  section.active { display: block; }
+  h2 { font-family: "Marcellus", serif; font-weight: 400; font-size: 17pt; color: #11161c; margin: 0 0 10pt; }
+  h3 { font-family: "Marcellus", serif; font-weight: 400; font-size: 13pt; color: #11161c; margin: 16pt 0 6pt; }
+  .lead { font-size: 9.6pt; line-height: 1.6; color: #3e464e; margin-bottom: 12pt; }
+  .note { margin-top: 12pt; padding: 8pt 11pt; background: #f7f4ec; border-left: 2pt solid #dca62c; font-size: 8.6pt; line-height: 1.55; color: #6a6354; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.45; margin: 6pt 0 12pt; background: #fff; }
+  table.data th { background: #11161c; color: #f4efe2; font-family: "Marcellus", serif; font-weight: 400; font-size: 8.3pt; letter-spacing: 1pt; text-align: left; padding: 6pt 8pt; border: 0.6pt solid #11161c; }
+  table.data td { padding: 5pt 8pt; border: 0.6pt solid #e5dfd1; vertical-align: top; }
+  table.data tr:nth-child(even) td { background: #faf8f2; }
+  table.data td.lbl { width: 34mm; background: #f3eee2; color: #5f5745; font-size: 7pt; font-weight: 700; letter-spacing: 1.1pt; text-transform: uppercase; }
+  table.data td.lbl-gold { background: #f7f0dc; color: #8a6a20; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150pt, 1fr)); gap: 10pt; margin: 10pt 0 12pt; }
+  .card { border: 0.6pt solid #e5dfd1; background: #fff; padding: 10pt 12pt; }
+  .card .n { font-family: "Playfair", serif; font-weight: 700; font-size: 22pt; color: #11161c; line-height: 1; }
+  .card .u { font-size: 6.6pt; letter-spacing: 2pt; text-transform: uppercase; color: #b78b2a; margin-top: 3pt; }
+  .card .c { font-size: 8pt; color: #737a80; margin-top: 4pt; line-height: 1.4; }
+  form.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180pt, 1fr)); gap: 8pt 14pt; margin: 8pt 0 12pt; }
+  form.grid label { display: block; font-size: 7.6pt; font-weight: 700; letter-spacing: 1.1pt; text-transform: uppercase; color: #5f5745; margin-bottom: 3pt; }
+  form.grid input, form.grid select, form.grid textarea { width: 100%; padding: 6pt 8pt; border: 0.6pt solid #e5dfd1; background: #fff; font: inherit; font-size: 9.6pt; color: #2b3138; }
+  button { font: inherit; font-size: 9.6pt; padding: 8pt 14pt; background: #11161c; color: #f4efe2; border: 0; border-radius: 999px; cursor: pointer; }
+  button:hover { background: #2a3440; }
+  button.ghost { background: transparent; color: #11161c; border: 0.6pt solid #11161c; }
+  .row { display: flex; gap: 10pt; flex-wrap: wrap; align-items: end; }
+  .muted { color: #737a80; font-size: 8.4pt; }
+  .tbc { color: #b78b2a; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="lockup">
+      <span class="ds-mark">DS</span>
+      <span class="ds-words"><strong>DS CONSTRUCTION</strong><small>Architectural Solutions</small></span>
+    </div>
+    <div style="text-align: right;">
+      <h1>Cash Sprint Board</h1>
+      <div class="sub">Phase 1 · Findings → Solution · Execution</div>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button class="active" data-tab="scoreboard">Scoreboard</button>
+    <button data-tab="debtors">Debtors</button>
+    <button data-tab="milestones">Milestones</button>
+    <button data-tab="quotes">Open Quotes</button>
+    <button data-tab="deposits">Deposits</button>
+  </nav>
+</header>
+
+<main>
+
+  <section id="tab-scoreboard" class="active">
+    <h2>The Five Numbers</h2>
+    <p class="lead">The sprint's scoreboard — weekly. One sheet, five columns, four weeks of history visible at once. Targets set at the first Monday review; floors: 100 conversations/week, 10 quotes/week, 3 orders won/week.</p>
+    <div class="cards" id="score-cards"></div>
+    <table class="data" id="score-table">
+      <thead><tr><th>Metric</th><th>What it counts</th><th>Weekly target</th><th>Value (this week)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <form class="grid" id="score-form">
+      <div><label>Week ending</label><input id="s-week" type="date" value="2026-11-27"></div>
+      <div><label>Conversations</label><input id="s-conversations" type="number" min="0"></div>
+      <div><label>Quotes sent</label><input id="s-quotes" type="number" min="0"></div>
+      <div><label>Follow-ups done</label><input id="s-followupsDone" type="number" min="0"></div>
+      <div><label>Cash collected (GHS)</label><input id="s-cashCollected" type="number" min="0" step="0.01"></div>
+      <div><label>Orders won</label><input id="s-ordersWon" type="number" min="0"></div>
+      <div><button type="submit">Save week</button></div>
+    </form>
+    <div class="note"><strong>The one rule.</strong> For the next 90 days, cash collected this month outranks every other measure of success. Debtor harvest before any new prospect is called.</div>
+  </section>
+
+  <section id="tab-debtors">
+    <h2>Debtors</h2>
+    <p class="lead">Collection sprint — every morning begins with the debtor list, not the prospect list. Call every unpaid invoice / completed-but-unbilled job. Log a promise date for every call.</p>
+    <table class="data" id="debtors-table">
+      <thead><tr><th>Debtor</th><th>Contact</th><th>Amount owed</th><th>PTP date</th><th>Status</th><th>Last contact</th><th>Notes</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3>Add debtor</h3>
+    <form class="grid" id="debtor-form">
+      <div><label>Name</label><input id="d-name" required></div>
+      <div><label>Contact</label><input id="d-contact" placeholder="Phone / WhatsApp"></div>
+      <div><label>Amount owed (GHS)</label><input id="d-amount" type="number" min="0" step="0.01"></div>
+      <div><label>PTP date</label><input id="d-ptp" type="date"></div>
+      <div><label>Status</label><select id="d-status"><option>open</option><option>promised</option><option>paid</option><option>written off</option></select></div>
+      <div><label>Last contact</label><input id="d-lc" type="date"></div>
+      <div><label>Notes</label><input id="d-notes" placeholder="Context"></div>
+      <div><button type="submit">Add debtor</button></div>
+    </form>
+  </section>
+
+  <section id="tab-milestones">
+    <h2>Milestone Billing</h2>
+    <p class="lead">Every live project reviewed against contract: any milestone reached but not invoiced is invoiced this week, same day. Any milestone close to completion is scheduled and pre-invoiced.</p>
+    <table class="data" id="milestones-table">
+      <thead><tr><th>Project / client</th><th>Milestone</th><th>Amount (GHS)</th><th>Status</th><th>Invoice date</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3>Add milestone</h3>
+    <form class="grid" id="milestone-form">
+      <div><label>Project / client</label><input id="m-proj" required></div>
+      <div><label>Milestone</label><input id="m-desc" required></div>
+      <div><label>Amount (GHS)</label><input id="m-amt" type="number" min="0" step="0.01"></div>
+      <div><label>Status</label><select id="m-status"><option>reached</option><option>invoiced</option><option>awaiting payment</option></select></div>
+      <div><label>Invoice date</label><input id="m-inv" type="date"></div>
+      <div><button type="submit">Add milestone</button></div>
+    </form>
+  </section>
+
+  <section id="tab-quotes">
+    <h2>Open Quotes Revival</h2>
+    <p class="lead">Every quotation issued in the last 6 months is called: "Is this still live? What changed?" Old quotes are the second-cheapest revenue in the building.</p>
+    <table class="data" id="quotes-table">
+      <thead><tr><th>Quote ref</th><th>Client</th><th>Issued</th><th>Value (GHS)</th><th>Follow-up status</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3>Add quote</h3>
+    <form class="grid" id="quote-form">
+      <div><label>Quote ref</label><input id="q-ref" required></div>
+      <div><label>Client</label><input id="q-client" required></div>
+      <div><label>Issued</label><input id="q-issued" type="date"></div>
+      <div><label>Value (GHS)</label><input id="q-val" type="number" min="0" step="0.01"></div>
+      <div><label>Follow-up status</label><select id="q-status"><option>active</option><option>converted</option><option>lost</option></select></div>
+      <div><button type="submit">Add quote</button></div>
+    </form>
+  </section>
+
+  <section id="tab-deposits">
+    <h2>Deposit / Policy Compliance</h2>
+    <p class="lead">Rule 2 of the sprint: no order leaves the yard without money behind it. Standard items: 50% deposit, balance on installation; repairs/callouts cash on completion; sites milestone billing.</p>
+    <table class="data" id="deposits-table">
+      <thead><tr><th>Order ref</th><th>Type</th><th>Deposit required</th><th>Status</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3>Add order</h3>
+    <form class="grid" id="order-form">
+      <div><label>Order ref</label><input id="o-ref" required></div>
+      <div><label>Type</label><select id="o-type"><option>repair / cash</option><option>standard</option><option>site / milestone</option></select></div>
+      <div><label>Deposit required (%)</label><input id="o-dep" type="number" min="0" max="100" step="0.1"></div>
+      <div><label>Status</label><select id="o-status"><option>compliant</option><option>pending</option><option>breached</option></select></div>
+      <div><button type="submit">Add order</button></div>
+    </form>
+  </section>
+
+</main>
+
+<script>
+const KEY = "ds_cash_sprint_phase1_v1";
+const state = { scoreboard: { week: "2026-11-27", conversations: 0, quotes: 0, followupsDone: 0, cashCollected: 0, ordersWon: 0 }, debtors: [], milestones: [], quotes: [], deposits: [] };
+
+function load() { try { return Object.assign({}, state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return { ...state }; } }
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+
+function renderScoreboard() {
+  const s = state.scoreboard;
+  const cards = [
+    ["Conversations", s.conversations, "Target floor: 100 / week"],
+    ["Quotes sent", s.quotes, "Target floor: 10 / week"],
+    ["Follow-ups done", s.followupsDone, "Target: 100% of due"],
+    ["Cash collected (GHS)", s.cashCollected, "The number the sprint answers to"],
+    ["Orders won", s.ordersWon, "Target floor: 3 / week"],
+  ];
+  document.getElementById("score-cards").innerHTML = cards.map(([n, v, c]) => `<div class="card"><div class="n">${v}</div><div class="u">${n}</div><div class="c">${c}</div></div>`).join("");
+  const rows = [
+    ["1 · Conversations", "Sales calls / meetings with live person discussing actual work", 100],
+    ["2 · Quotes out", "Quotations sent, dated, with follow-up date set", 10],
+    ["3 · Follow-ups done", "Follow-up completions (where sales die silently)", 100],
+    ["4 · Cash collected", "Actual money received this week", 0],
+    ["5 · Orders won", "Signed, deposited work — not promises", 3],
+  ];
+  const tbody = document.querySelector("#score-table tbody");
+  tbody.innerHTML = rows.map(([lbl, cap, tgt]) => {
+    const key = lbl.split(" ")[0];
+    const val = key === "1" ? s.conversations : key === "2" ? s.quotes : key === "3" ? s.followupsDone : key === "4" ? s.cashCollected : s.ordersWon;
+    return `<tr><td class="lbl">${lbl}</td><td>${cap}</td><td>${tgt}</td><td><strong>${val}</strong></td></tr>`;
+  }).join("");
+}
+
+function renderDebtors() { document.querySelector("#debtors-table tbody").innerHTML = state.debtors.map((d, i) => `<tr><td>${esc(d.name)}</td><td>${esc(d.contact)}</td><td>${num(d.amount)}</td><td>${esc(d.ptp || "—")}</td><td>${esc(d.status)}</td><td>${esc(d.lc || "—")}</td><td>${esc(d.notes || "")}</td><td><button class="ghost" data-del="d-${i}">×</button></td></tr>`).join(""); }
+function renderMilestones() { document.querySelector("#milestones-table tbody").innerHTML = state.milestones.map((m, i) => `<tr><td>${esc(m.proj)}</td><td>${esc(m.desc)}</td><td>${num(m.amt)}</td><td>${esc(m.status)}</td><td>${esc(m.inv || "—")}</td><td><button class="ghost" data-del="m-${i}">×</button></td></tr>`).join(""); }
+function renderQuotes() { document.querySelector("#quotes-table tbody").innerHTML = state.quotes.map((q, i) => `<tr><td>${esc(q.ref)}</td><td>${esc(q.client)}</td><td>${esc(q.issued || "—")}</td><td>${num(q.val)}</td><td>${esc(q.status)}</td><td><button class="ghost" data-del="q-${i}">×</button></td></tr>`).join(""); }
+function renderDeposits() { document.querySelector("#deposits-table tbody").innerHTML = state.deposits.map((o, i) => `<tr><td>${esc(o.ref)}</td><td>${esc(o.type)}</td><td>${num(o.dep)}%</td><td>${esc(o.status)}</td><td><button class="ghost" data-del="o-${i}">×</button></td></tr>`).join(""); }
+
+function rerender() { renderScoreboard(); renderDebtors(); renderMilestones(); renderQuotes(); renderDeposits(); }
+
+const scoreForm = document.getElementById("score-form");
+scoreForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  state.scoreboard = { ...state.scoreboard, week: document.getElementById("s-week").value, conversations: num(fd.get("conversations")), quotes: num(fd.get("quotes")), followupsDone: num(fd.get("followupsDone")), cashCollected: num(fd.get("cashCollected")), ordersWon: num(fd.get("ordersWon")) };
+  save(); rerender();
+});
+
+document.getElementById("debtor-form").addEventListener("submit", (e) => { e.preventDefault(); state.debtors.push({ name: document.getElementById("d-name").value, contact: document.getElementById("d-contact").value, amount: num(document.getElementById("d-amount").value), ptp: document.getElementById("d-ptp").value, status: document.getElementById("d-status").value, lc: document.getElementById("d-lc").value, notes: document.getElementById("d-notes").value }); save(); rerender(); document.getElementById("debtor-form").reset(); });
+document.getElementById("milestone-form").addEventListener("submit", (e) => { e.preventDefault(); state.milestones.push({ proj: document.getElementById("m-proj").value, desc: document.getElementById("m-desc").value, amt: num(document.getElementById("m-amt").value), status: document.getElementById("m-status").value, inv: document.getElementById("m-inv").value }); save(); rerender(); document.getElementById("milestone-form").reset(); });
+document.getElementById("quote-form").addEventListener("submit", (e) => { e.preventDefault(); state.quotes.push({ ref: document.getElementById("q-ref").value, client: document.getElementById("q-client").value, issued: document.getElementById("q-issued").value, val: num(document.getElementById("q-val").value), status: document.getElementById("q-status").value }); save(); rerender(); document.getElementById("quote-form").reset(); });
+document.getElementById("order-form").addEventListener("submit", (e) => { e.preventDefault(); state.deposits.push({ ref: document.getElementById("o-ref").value, type: document.getElementById("o-type").value, dep: num(document.getElementById("o-dep").value), status: document.getElementById("o-status").value }); save(); rerender(); document.getElementById("order-form").reset(); });
+
+document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", (e) => {
+  const key = e.target.getAttribute("data-del");
+  const kind = key.split("-")[0];
+  const idx = parseInt(key.split("-")[1], 10);
+  if (kind === "d") state.debtors.splice(idx, 1);
+  if (kind === "m") state.milestones.splice(idx, 1);
+  if (kind === "q") state.quotes.splice(idx, 1);
+  if (kind === "o") state.deposits.splice(idx, 1);
+  save(); rerender();
+}));
+
+document.getElementById("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tab]");
+  if (!b) return;
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("active", s.id === `tab-${b.dataset.tab}`));
+});
+
+const initial = load();
+state.scoreboard = Object.assign({}, initial.scoreboard);
+state.debtors = initial.debtors || [];
+state.milestones = initial.milestones || [];
+state.quotes = initial.quotes || [];
+state.deposits = initial.deposits || [];
+
+renderScoreboard(); renderDebtors(); renderMilestones(); renderQuotes(); renderDeposits();
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revenue Leak Scorecard — Product Draft (Gabochie Marketing) · DS Construction Workspace</title>
+<style>
+  @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family:"Playfair"; font-style:italic; src:url(/assets/fonts/PlayfairDisplay-Italic.ttf); }
+  @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
+  :root { --ink:#11161c; --paper:#faf8f2; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --line:#e5dfd1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eeeadf; color:#2b3138; font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.7; }
+  .topbar { background:var(--ink); color:var(--ivory); padding:14px 5vw; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .topbar a { color:var(--gold); text-decoration:none; font-size:12px; letter-spacing:.08em; }
+  .topbar b { font-family:"Playfair",serif; letter-spacing:.14em; font-size:14px; }
+  .topbar small { display:block; color:#8b9299; font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+  .sheet { max-width:960px; margin:32px auto 64px; background:#fff; border:1px solid var(--line); box-shadow:0 10px 40px rgba(17,22,28,.06); padding:clamp(28px,6vw,72px); }
+  .eyebrow { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold2); margin-bottom:12px; }
+  h1 { font-family:"Playfair",serif; font-size:clamp(28px,4vw,46px); line-height:1.12; margin:0 0 10px; color:var(--ink); }
+  h2 { font-family:"Marcellus",serif; font-size:25px; font-weight:400; margin:34px 0 10px; color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:8px; }
+  h3 { font-family:"Marcellus",serif; font-size:19px; font-weight:400; margin:24px 0 8px; color:var(--ink); }
+  h4 { font-size:15px; margin:18px 0 6px; color:var(--ink); }
+  p, li { color:#3e464e; }
+  a { color:var(--gold2); }
+  ul, ol { padding-left:22px; margin:10px 0 16px; }
+  li { margin:5px 0; }
+  table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+  th { background:var(--ink); color:var(--ivory); font-family:"Marcellus",serif; font-weight:400; text-align:left; padding:9px 11px; border:1px solid var(--ink); }
+  td { padding:9px 11px; border:1px solid var(--line); vertical-align:top; }
+  tr:nth-child(even) td { background:#faf8f2; }
+  blockquote { margin:18px 0; padding:12px 18px; border-left:3px solid var(--gold); background:#f7f0dc; color:#6a5a34; }
+  code { background:#f3eee2; padding:2px 5px; font-size:.92em; }
+  pre { background:var(--ink); color:var(--ivory); padding:16px; overflow:auto; }
+  pre code { background:none; color:inherit; padding:0; }
+  hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+  .meta { color:var(--sand); font-size:13px; margin-bottom:26px; }
+  .back { position:fixed; left:14px; bottom:14px; z-index:50; background:var(--ink); color:var(--gold); border:1px solid var(--gold2); border-radius:999px; padding:7px 13px; font-size:11px; letter-spacing:.1em; text-decoration:none; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+  .back:hover { background:#2a3440; }
+  footer { text-align:center; color:#8b9299; font-size:11px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line); }
+  @media print {
+    body { background:#fff; }
+    .topbar,.back { display:none; }
+    .sheet { margin:0; border:0; box-shadow:none; padding:0; max-width:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><span><b>DS CONSTRUCTION</b><small>Engagement workspace · Internal / Confidential</small></span><a href="/">← Workspace home</a></div>
+<article class="sheet">
+  <div class="eyebrow">Internal / Confidential</div>
+  <h1 id="revenue-leak-scorecard-product-draft-gabochie-marketing">Revenue Leak Scorecard — Product Draft (Gabochie Marketing)</h1>
+<p><strong>Status:</strong> Draft v0.1 · 6 Nov 2026 · internal use (do not send)
+<strong>Build status:</strong> Landing page + interactive 16-question scorecard <strong>LIVE</strong> at https://mkt.gabochie.com/business-systems-audit/ (staging <code>ba72689</code> / master <code>54974ad</code>). Capture currently posts to the <strong>free Apps Script endpoint</strong> (same one as <code>free-audit.html</code>), so each result becomes a row in the <strong>Leads</strong> Google Sheet (<code>source = revenue-leak-scorecard</code>, score/band/top leaks/answers in Notes). Supabase capture is coded and the migration kept at <code>supabase/migrations/20261107000001_scorecard_capture.sql</code> (form_submissions insert policy + admin read + scorecard→lead trigger) — <strong>switch back once the Supabase project is paid/active</strong>, then backfill the sheet rows. Fallback on failure: prefilled WhatsApp/email handoff.
+<strong>Owner:</strong> Gideon B. Abochie — Founder, Gabochie Design · Gabochie Marketing
+<strong>One-liner:</strong> A free 3-minute diagnostic that scores a Ghanaian SME's business systems across 8 domains and estimates, in GHS, how much revenue leaks every month — then sells the fix.</p>
+<hr />
+<h2 id="1-positioning">1. Positioning</h2>
+<ul>
+<li><strong>Category:</strong> business-systems diagnostic + implementation (not "consulting", not "audit").</li>
+<li><strong>Promise:</strong> "Find the leaks before they cost you another quarter."</li>
+<li><strong>Narrative:</strong> Most SMEs don't have broken marketing — they have broken <em>systems</em> between the lead and the money: slow response, no follow-up, manual bookings, untracked payments, no reviews, WhatsApp chaos, no numbers, no AI.</li>
+<li><strong>Differentiator:</strong> Ties every finding to a monthly GHS leak figure, then a 90-day fix roadmap. Architect + built-environment systems thinking, not generic digital-agency talk.</li>
+<li><strong>Brand:</strong> run under Gabochie Marketing as a second line (<code>/systems-audit</code>), not a separate brand yet. Cross-sell with the Google Maps visibility offer.</li>
+</ul>
+<p><strong>Anti-positioning:</strong> do not sell "AI transformation" as the headline, and do not lead with "audit" in the name — SMEs buy outcomes and speed.</p>
+<hr />
+<h2 id="2-ideal-client-anti-client">2. Ideal client / anti-client</h2>
+<p><strong>Good fit</strong>
+- Ghanaian SME, 5–50 staff, GHS 50k–500k monthly revenue
+- 20+ inbound inquiries/month (calls, WhatsApp, DMs, walk-ins)
+- Owner-operated; owner is the bottleneck
+- Has ambition to scale or is losing deals they "don't know why"</p>
+<p><strong>Poor fit</strong>
+- Pre-revenue / no consistent inquiries (sell visibility first)
+- Enterprise with an internal ops team (procurement cycle too long for a pilot)
+- Wants only a website (sell the WordPress/visibility offer)</p>
+<hr />
+<h2 id="3-offer-ladder">3. Offer ladder</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Offer</th>
+<th>Price (indicative)</th>
+<th>Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Revenue Leak Scorecard</strong> (free, 3 min)</td>
+<td>Free</td>
+<td>Lead capture, instant value</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>20-min debrief call</strong></td>
+<td>Free</td>
+<td>Qualify, build trust</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Deep Systems Audit</strong> (2 weeks)</td>
+<td>GHS 1,500–3,000, credited 100% toward Stage 4</td>
+<td>Paid commitment, roadmap</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>90-Day Fix Sprint</strong> (implementation)</td>
+<td>GHS 4,000–8,000/mo retainer (3 tiers)</td>
+<td>Core revenue</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Ongoing ops retainer</strong></td>
+<td>GHS 2,500+/mo</td>
+<td>Recurring</td>
+</tr>
+</tbody>
+</table>
+<p>Pricing calibrated in pilot; do not publish Stage 3+ prices until 2 pilots validate.</p>
+<hr />
+<h2 id="4-the-scorecard-8-domains-16-questions">4. The scorecard — 8 domains, 16 questions</h2>
+<p>Each domain = 2 questions. Each answer scored <strong>0 / 1 / 2 / 3</strong>. Domain max = 6.</p>
+<h3 id="a-lead-capture-response-speed-weight-20">A. Lead capture &amp; response speed (weight 20%)</h3>
+<ol>
+<li>When a lead comes in (call, WhatsApp, form, walk-in), where does it land?
+   - 0 nothing formal · 1 owner's head/chats only · 2 one shared inbox/sheet · 3 tracked in CRM/board with owner assigned</li>
+<li>How fast does a new lead get a first human response on a working day?
+   - 0 &gt;24h or never · 1 same day (a few hours) · 2 under 1h · 3 under 15 min, every time</li>
+</ol>
+<h3 id="b-follow-up-pipeline-weight-20">B. Follow-up &amp; pipeline (weight 20%)</h3>
+<ol start="3">
+<li>What happens to a lead that doesn't buy today?
+   - 0 dropped · 1 "I'll remember" · 2 informal list/chat reminder · 3 scheduled multi-touch follow-up (3+ touches)</li>
+<li>Can you name your current pipeline right now (who, stage, next action, value)?
+   - 0 no idea · 1 roughly, in my head · 2 a sheet/notebook · 3 live pipeline with stages + next actions</li>
+</ol>
+<h3 id="c-booking-scheduling-weight-12">C. Booking &amp; scheduling (weight 12%)</h3>
+<ol start="5">
+<li>How are appointments/quotes/site visits booked?
+   - 0 ad-hoc over chats · 1 manual calendar entry by owner · 2 shared calendar with manual entry · 3 self-booking link or automated scheduling</li>
+<li>How many booked appointments no-show or get rescheduled per month?
+   - 0 don't track · 1 most · 2 a few · 3 under 10% with reminders</li>
+</ol>
+<h3 id="d-payments-invoicing-weight-12">D. Payments &amp; invoicing (weight 12%)</h3>
+<ol start="7">
+<li>How do you invoice and track what's owed?
+   - 0 no records · 1 notebook/chat memory · 2 spreadsheet with manual follow-up · 3 invoicing tool with automatic reminders</li>
+<li>What share of invoices is paid late?
+   - 0 don't know · 1 &gt;50% · 2 20–50% · 3 &lt;10% or prepaid</li>
+</ol>
+<h3 id="e-reviews-reputation-weight-10">E. Reviews &amp; reputation (weight 10%)</h3>
+<ol start="9">
+<li>How are happy customers asked for a Google review?
+   - 0 never · 1 occasionally, ad-hoc · 2 informal script · 3 systematic ask at a set moment</li>
+<li>Do you respond to every review, and track rating trends?<ul>
+<li>0 no · 1 sometimes · 2 most · 3 all + tracked monthly</li>
+</ul>
+</li>
+</ol>
+<h3 id="f-whatsapp-comms-automation-weight-10">F. WhatsApp &amp; comms automation (weight 10%)</h3>
+<ol start="11">
+<li>Is there a written set of answers/scripts for the 10 most common inquiries?<ul>
+<li>0 no · 1 in owner's head · 2 a doc nobody uses · 3 shared, used, updated</li>
+</ul>
+</li>
+<li>Are any responses/confirmations automated (auto-replies, templates, reminders)?<ul>
+<li>0 none · 1 basic away message · 2 templates used manually · 3 automated flows</li>
+</ul>
+</li>
+</ol>
+<h3 id="g-data-reporting-weight-10">G. Data &amp; reporting (weight 10%)</h3>
+<ol start="13">
+<li>Do you know inquiries, conversion rate, and average sale value for last month?<ul>
+<li>0 no · 1 one of them, roughly · 2 two of them, roughly · 3 all three, accurate</li>
+</ul>
+</li>
+<li>How often do you review business numbers in a structured way?<ul>
+<li>0 never · 1 when something feels wrong · 2 monthly, informal · 3 monthly review with decisions logged</li>
+</ul>
+</li>
+</ol>
+<h3 id="h-agentic-ai-readiness-weight-6">H. Agentic / AI readiness (weight 6%)</h3>
+<ol start="15">
+<li>Is your business information (services, prices, availability, FAQs) written down somewhere a tool could read?<ul>
+<li>0 no · 1 scattered in chats · 2 some docs · 3 structured, central, current</li>
+</ul>
+</li>
+<li>Are you using any automation/AI in the sales or service workflow today?<ul>
+<li>0 none · 1 experimentation · 2 one tool in daily use · 3 multiple tools with measured time saved</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="5-scoring-bands">5. Scoring bands</h2>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Band</th>
+<th>Meaning</th>
+<th>Leak range (see §6)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–25%</td>
+<td><strong>Critical</strong></td>
+<td>Systems are the growth ceiling; owner is the bottleneck</td>
+<td>30–45%/mo</td>
+</tr>
+<tr>
+<td>26–50%</td>
+<td><strong>Leaking</strong></td>
+<td>Real money lost weekly; fixes pay back fast</td>
+<td>18–30%/mo</td>
+</tr>
+<tr>
+<td>51–75%</td>
+<td><strong>Developing</strong></td>
+<td>Works, but fragile and not scalable</td>
+<td>8–18%/mo</td>
+</tr>
+<tr>
+<td>76–100%</td>
+<td><strong>Solid</strong></td>
+<td>Optimise and layer AI/automation</td>
+<td>3–8%/mo</td>
+</tr>
+</tbody>
+</table>
+<p>Also flag the <strong>bottom 3 domains</strong> immediately — these become the "priority leaks" in the report regardless of total score.</p>
+<hr />
+<h2 id="6-leak-quantification-indicative-calibrate-on-the-call">6. Leak quantification (indicative, calibrate on the call)</h2>
+<p>Formula, per domain:</p>
+<pre><code>gap_i     = 1 − (domain_score_i / 6)          // 0..1
+leak_pct  = 45% × Σ (weight_i × gap_i)        // capped 3%..45%
+leak_ghs  = monthly_inquiries × close_rate × avg_sale_value × leak_pct
+</code></pre>
+<p>Inputs captured on the debrief call (not in the free scorecard):
+- monthly inquiries
+- baseline close rate
+- average sale value (GHS)
+- monthly revenue (sanity check)</p>
+<p><strong>Worked example:</strong> 120 inquiries/mo × 25% close × GHS 1,500 = GHS 45,000 potential. Score 38% → leak_pct ≈ 27% → <strong>≈ GHS 12,150/mo leaking</strong>. State clearly: indicative, based on the owner's own numbers, refined in the paid audit.</p>
+<p>Never present the leak figure as a guarantee; frame as "at your stated volumes, this is what the system gaps typically cost."</p>
+<hr />
+<h2 id="7-deliverable-paid-deep-systems-audit">7. Deliverable (paid Deep Systems Audit)</h2>
+<ol>
+<li>Cover page: score, band, leak/mo, leak/yr</li>
+<li>Leak waterfall: domain-by-domain GHS contribution</li>
+<li>Top 3 priority leaks with evidence (from interviews/screenshots)</li>
+<li>90-day roadmap: Week 1 quick wins → Month 1 core fixes → Month 2–3 scale</li>
+<li>Quick-win list the owner can start before signing implementation</li>
+<li>Investment options (3 tiers) and expected impact per tier</li>
+</ol>
+<p>Turnaround: 2 weeks. Include one 60-min findings presentation.</p>
+<hr />
+<h2 id="8-funnel-lead-mechanics">8. Funnel &amp; lead mechanics</h2>
+<pre><code>Ad / post / WhatsApp status / referral
+        ↓
+/business-systems-audit landing page
+        ↓
+Free scorecard (16 Q, 3 min) → email + WhatsApp number
+        ↓
+Instant score + top 3 leaks (tease, not full report)
+        ↓
+Auto-book 20-min debrief (Calendly/WhatsApp)
+        ↓
+Paid Deep Systems Audit → 90-Day Fix Sprint
+</code></pre>
+<p>Rules:
+- Scorecard result shows score, band, top-3 domain flags, and a partial leak range — never the full GHS model (that's the debrief hook).
+- Every result email links to the Google Maps audit too (cross-sell both directions).
+- Add <code>?ref=</code> on all links for tracking.
+- v1 build: static page + Google Form/Sheets + Looker Studio PDF; v2: embedded JS scorecard → Supabase (existing infra) + instant score + WhatsApp notification.</p>
+<hr />
+<h2 id="9-landing-page-copy-draft">9. Landing page copy (draft)</h2>
+<p><strong>H1:</strong> Where is your business leaking money?
+<strong>Sub:</strong> Take the free 3-minute Revenue Leak Scorecard. Get a score across the 8 systems that decide whether inquiries become paying customers — and the GHS value of your biggest leaks.
+<strong>CTA:</strong> Take the free scorecard
+<strong>Micro-trust:</strong> No jargon. No sales call required. Built by the team behind [DS Construction audit] and the Google Maps Profit System.</p>
+<p><strong>Section — "You're not losing to competitors. You're losing to gaps."</strong>
+Slow first response. No follow-up. Bookings in WhatsApp. Invoices in a notebook. No reviews. No numbers. That's where the money goes.</p>
+<p><strong>Section — What you get (free)</strong>
+- A 0–100 systems score across 8 domains
+- Your 3 biggest leak areas, ranked
+- An indicative GHS range you're losing monthly
+- A 1-page next-step plan</p>
+<p><strong>Section — How it works</strong>
+1. Answer 16 questions (3 minutes)
+2. Get your score and top leaks instantly
+3. Book a free 20-minute debrief to see the full leak model</p>
+<p><strong>Section — Who it's for</strong>
+Owner-run businesses with steady inquiries that "should" be converting better. Not for pre-revenue startups.</p>
+<p><strong>FAQ</strong>
+- Is this just a sales pitch? The scorecard and score are free and yours to keep.
+- Do I need to prepare anything? No — answer from memory; the debrief refines the numbers.
+- What does it cost after? Only if you want the deep audit; it's credited toward implementation.
+- Is my data safe? Contact details are used only to send your result and book the debrief.</p>
+<p><strong>Final CTA:</strong> Find your leaks in 3 minutes → Take the free scorecard</p>
+<hr />
+<h2 id="10-launch-plan-and-kpis">10. Launch plan and KPIs</h2>
+<p><strong>Pilot first (2–3 clients, discounted but paid):</strong> validate questions, leak model acceptance, price sensitivity. Use the DS Construction engagement as the case study (with permission).</p>
+<p><strong>Test targets to validate (assumptions, not forecasts):</strong>
+- Landing → scorecard start: 25%
+- Start → complete: 60%
+- Complete → debrief booked: 20%
+- Debrief → paid audit: 25%
+- Paid audit → implementation: 40%</p>
+<p><strong>Instrument:</strong> page views, start, complete, email capture, debrief booked, audit sold, average ticket, time-to-close.</p>
+<hr />
+<h2 id="11-build-notes-site-integration">11. Build notes (site integration)</h2>
+<ul>
+<li>New page: <code>/business-systems-audit</code> (static HTML, same Tailwind CDN + components as the rest of the site).</li>
+<li>Include: bottom-nav script, PWA manifest already site-wide; add a nav link under "Services" and a home-page section cross-linking both audits.</li>
+<li>v1: form posts to Google Sheet; Zapier/Apps Script sends the result email + WhatsApp alert.</li>
+<li>v2: JS scorecard (scoring logic is deterministic — same rubric as §4/§5), Supabase table <code>scorecard_responses</code>, instant score rendering, PDF export.</li>
+<li>Keep the Google Maps audit untouched as the primary funnel; this is the secondary funnel until it proves out.</li>
+</ul>
+<hr />
+<h2 id="12-open-decisions">12. Open decisions</h2>
+<ul>
+<li>Final name: <strong>Revenue Leak Scorecard</strong> vs "Business Leak Finder" (test in pilot)</li>
+<li>Paid audit price band and crediting terms</li>
+<li>Whether implementation tiers are published or quoted only</li>
+<li>Whether this runs under Gabochie Marketing or a "Gabochie Systems" sub-label</li>
+</ul>
+  <footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com · 27 November 2026</footer>
+</article>
+<a class="back" href="/">← Workspace</a>
+</body>
+</html>

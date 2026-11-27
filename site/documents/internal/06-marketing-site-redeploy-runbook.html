@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runbook — Redeploying gabochie-mkt → mkt.gabochie.com · DS Construction Workspace</title>
+<style>
+  @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family:"Playfair"; font-style:italic; src:url(/assets/fonts/PlayfairDisplay-Italic.ttf); }
+  @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
+  :root { --ink:#11161c; --paper:#faf8f2; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --line:#e5dfd1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eeeadf; color:#2b3138; font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.7; }
+  .topbar { background:var(--ink); color:var(--ivory); padding:14px 5vw; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .topbar a { color:var(--gold); text-decoration:none; font-size:12px; letter-spacing:.08em; }
+  .topbar b { font-family:"Playfair",serif; letter-spacing:.14em; font-size:14px; }
+  .topbar small { display:block; color:#8b9299; font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+  .sheet { max-width:960px; margin:32px auto 64px; background:#fff; border:1px solid var(--line); box-shadow:0 10px 40px rgba(17,22,28,.06); padding:clamp(28px,6vw,72px); }
+  .eyebrow { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold2); margin-bottom:12px; }
+  h1 { font-family:"Playfair",serif; font-size:clamp(28px,4vw,46px); line-height:1.12; margin:0 0 10px; color:var(--ink); }
+  h2 { font-family:"Marcellus",serif; font-size:25px; font-weight:400; margin:34px 0 10px; color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:8px; }
+  h3 { font-family:"Marcellus",serif; font-size:19px; font-weight:400; margin:24px 0 8px; color:var(--ink); }
+  h4 { font-size:15px; margin:18px 0 6px; color:var(--ink); }
+  p, li { color:#3e464e; }
+  a { color:var(--gold2); }
+  ul, ol { padding-left:22px; margin:10px 0 16px; }
+  li { margin:5px 0; }
+  table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+  th { background:var(--ink); color:var(--ivory); font-family:"Marcellus",serif; font-weight:400; text-align:left; padding:9px 11px; border:1px solid var(--ink); }
+  td { padding:9px 11px; border:1px solid var(--line); vertical-align:top; }
+  tr:nth-child(even) td { background:#faf8f2; }
+  blockquote { margin:18px 0; padding:12px 18px; border-left:3px solid var(--gold); background:#f7f0dc; color:#6a5a34; }
+  code { background:#f3eee2; padding:2px 5px; font-size:.92em; }
+  pre { background:var(--ink); color:var(--ivory); padding:16px; overflow:auto; }
+  pre code { background:none; color:inherit; padding:0; }
+  hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+  .meta { color:var(--sand); font-size:13px; margin-bottom:26px; }
+  .back { position:fixed; left:14px; bottom:14px; z-index:50; background:var(--ink); color:var(--gold); border:1px solid var(--gold2); border-radius:999px; padding:7px 13px; font-size:11px; letter-spacing:.1em; text-decoration:none; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+  .back:hover { background:#2a3440; }
+  footer { text-align:center; color:#8b9299; font-size:11px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line); }
+  @media print {
+    body { background:#fff; }
+    .topbar,.back { display:none; }
+    .sheet { margin:0; border:0; box-shadow:none; padding:0; max-width:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><span><b>DS CONSTRUCTION</b><small>Engagement workspace · Internal / Confidential</small></span><a href="/">← Workspace home</a></div>
+<article class="sheet">
+  <div class="eyebrow">Internal / Confidential</div>
+  <h1 id="runbook-redeploying-gabochie-mkt-mktgabochiecom">Runbook — Redeploying gabochie-mkt → mkt.gabochie.com</h1>
+<p><strong>Status (6 Nov 2026, late session): LIVE at <code>https://mkt.gabochie.com</code>.</strong> Repo renamed <code>gabochie-mkt</code> → <code>mkt-gabochie</code>; Pages builds from <code>staging</code> (root); CNAME fixed on <code>master</code> + <code>staging</code>; Cloudflare CNAME <code>mkt → gabochie.github.io</code> (DNS-only) added and propagating; HTTPS serving 200; all PWA assets verified. <code>marketing.gabochie.com</code> is fully dead (NXDOMAIN). <strong>Remaining:</strong> "Enforce HTTPS" toggle in Pages settings (API returns 404 for that call), optional global domain sweep in secondary pages.</p>
+<h2 id="status-matrix">Status matrix</h2>
+<table>
+<thead>
+<tr>
+<th>URL</th>
+<th>Status</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gabochie.com</td>
+<td>✅ LIVE</td>
+<td>Gabochie Design parent site — working</td>
+</tr>
+<tr>
+<td>github.com/gabochie</td>
+<td>✅ live</td>
+<td>20 repos; bio says "Available for projects and freelance" (typo: "freelancec" — fix)</td>
+</tr>
+<tr>
+<td>gabochie/mkt-gabochie</td>
+<td>✅ repo active</td>
+<td>Renamed from <code>gabochie-mkt</code>. Static HTML site: index.html, blog/, services/, tools/, admin/, client/, assets/, manifest.json, sw.js, CNAME</td>
+</tr>
+<tr>
+<td>mkt.gabochie.com</td>
+<td>✅ LIVE</td>
+<td><strong>Owner choice 6 Nov 2026 — canonical subdomain</strong> (prefers <code>mkt</code> over <code>marketing</code>). Serves from GitHub Pages (CNAME → gabochie.github.io, DNS-only). Repo: <code>gabochie/mkt-gabochie</code>, Pages source branch <strong><code>staging</code></strong> (root). Custom domain + CNAME file fixed to <code>mkt.gabochie.com</code>; <code>marketing.gabochie.com</code> fully removed (NXDOMAIN)</td>
+</tr>
+<tr>
+<td>studio.gabochie.com</td>
+<td>✅ LIVE</td>
+<td>Verified 6 Nov 2026: resolves to same Cloudflare IPs as gabochie.com (172.67.155.59 / 104.21.82.82). Approved redirect target for legacy content, if any</td>
+</tr>
+<tr>
+<td>gabochie-marketing.business.site</td>
+<td>?</td>
+<td>Old Yellow Pages listing pointed here (Google business.site URLs were sunset by Google in 2024 — assume dead)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="redeploy-steps-completed-6-nov-2026">Redeploy steps (completed 6 Nov 2026)</h2>
+<ol>
+<li><strong>Enable Pages:</strong> github.com/gabochie/mkt-gabochie → Settings → Pages → source branch <strong><code>staging</code></strong>, root. Build verified.</li>
+<li><strong>Custom domain:</strong> <code>mkt.gabochie.com</code> set in Pages settings; CNAME file committed as <code>mkt.gabochie.com</code> on both <code>staging</code> and <code>master</code>.</li>
+<li><strong>DNS record:</strong> Cloudflare CNAME <code>mkt → gabochie.github.io</code>, <strong>DNS-only (grey cloud)</strong> — added and live (verified resolving + HTTPS 200).</li>
+<li><strong>Verify:</strong> mkt.gabochie.com renders over HTTPS; sitemap/robots reachable; <code>marketing.gabochie.com</code> confirmed gone (NXDOMAIN).</li>
+<li><strong>Watch-outs:</strong>
+   - <code>backend/</code> and <code>supabase/</code> folders suggest features (admin, pay.html, referral, free-audit forms) that need Supabase keys env — for a fast redeploy, ensure those pages degrade gracefully or temporarily hide in nav if they error.
+   - <code>ga*scripts</code>/keys: if old integrations (Supabase, payment) have lapsed, stub them before pitching DS traffic to the site.</li>
+</ol>
+<h2 id="pwa-mobile-install-support-added-this-session">PWA / mobile-install support (added this session)</h2>
+<ul>
+<li><code>manifest.json</code> upgraded: <code>id</code>, <code>scope</code>, <code>lang</code>, categories, install shortcut (Free Audit), icons = PNG 192 + PNG 512 + maskable 512 + SVG fallback.</li>
+<li>Icons regenerated from the <code>favicon-pin.svg</code> geometry (brand green <code>#1A7B3A</code> pin); <code>apple-touch-icon.png</code> replaced at 180×180 (opaque).</li>
+<li><code>sw.js</code> service worker: precache core shell, network-first for navigations (offline fallback <code>/offline.html</code>), cache-first for static assets, stale-while-revalidate updates; excludes <code>/admin/</code>, <code>/client/</code>, <code>/api/</code> from caching.</li>
+<li><code>assets/js/pwa.js</code>: registers the SW and shows an "Install app" button when <code>beforeinstallprompt</code> fires; auto-hides after install.</li>
+<li><code>index.html</code>: apple/mobile web-app meta tags, <code>apple-touch-icon</code> sizes, PWA script include; canonical + JSON-LD URL moved to <code>https://mkt.gabochie.com</code>.</li>
+<li>Committed to <code>staging</code> (<code>af24b40</code>) and <code>master</code> (<code>9ee2f3d</code>); Pages rebuilt; all assets verified live over HTTPS.</li>
+<li><strong>Mobile bottom bar (added):</strong> app-style fixed tab bar on &lt;768px — Home · How It Works · <strong>Free Audit</strong> (raised green CTA) · Blog · WhatsApp (<code>wa.me/233506384917</code>), with active-tab highlighting, safe-area padding, and content offset so the footer isn't hidden. Injected site-wide via <code>assets/js/bottom-nav.js</code> on 20 public pages (index, free-audit, legal, referral, saas-vote, ai-agent-architecture, blog/<em>, services/</em>); the old floating bottom-right CTA is hidden on mobile to avoid duplication; the "Install app" pill is lifted above the bar. Committed <code>d3f8ea7</code> (staging) / <code>13a6658</code> (master), verified live.</li>
+<li><strong>App-feel polish (added):</strong> mobile header slimmed to logo-only (brand text + hamburger + mobile accordion hidden — bottom bar is the nav); top bar auto-hides on scroll down / re-shows on scroll up; subtle page fade-in; tab press scale + <code>navigator.vibrate(8)</code> tap feedback (Android). Committed <code>9c45b6d</code> (staging) / <code>861d981</code> (master), verified live.</li>
+<li><strong>Optional next:</strong> PWA screenshots for a richer install sheet.</li>
+<li><strong>Partial:</strong> <code>marketing.gabochie.com</code> references replaced in <code>index.html</code>, <code>sitemap.xml</code>, <code>robots.txt</code> only — blog/services/tools/admin pages may still carry the old domain (global replace pending).</li>
+</ul>
+<h2 id="strategic-note-why-this-matters-for-the-ds-proposal">Strategic note (why this matters for the DS proposal)</h2>
+<p>The proposal references the consultant's live machinery: a <strong>dead link is a credibility leak</strong>. Actions:
+- Redeploy before pitching, OR
+- Edit proposal references (already sanitized: client-facing material now anchors on <code>mkt.gabochie.com</code>, which is live, plus Archinect).
+- Legacy standalone domain retired — <strong>not used anywhere in this project</strong>. All active references point to <code>mkt.gabochie.com</code>. The SME-tools offer lives as a product under Gabochie Design (<code>studio.gabochie.com</code> / Gabochie Design products) rather than a separate lifetime domain.</p>
+<h2 id="follow-ups-for-gideon">Follow-ups for Gideon</h2>
+<ul>
+<li>[x] Enable GitHub Pages on gabochie-mkt (branch deploy) — Pages is live, build "built"; <strong>source branch is <code>staging</code>, not <code>master</code></strong> (the site was already enabled on staging before token work began)</li>
+<li>[x] Rename repo to <code>mkt-gabochie</code> (API, completed this session)</li>
+<li>[x] Fix CNAME file on both <code>master</code> and <code>staging</code> → <code>mkt.gabochie.com</code>; Pages <code>cname</code> confirms <code>mkt.gabochie.com</code></li>
+<li>[x] Add CNAME record <code>mkt.gabochie.com → gabochie.github.io</code> at DNS host — done, DNS-only; verified resolving to GitHub Pages + HTTPS 200</li>
+<li>[ ] Enforce HTTPS; retest all 6 top pages <strong>← user clicks after DNS propagates; or hand me a Cloudflare API token to automate</strong></li>
+<li>[ ] Global replace remaining <code>marketing.gabochie.com</code> → <code>mkt.gabochie.com</code> in blog/services/tools/admin pages + their canonicals (index, sitemap, robots already done)</li>
+<li>[ ] Optional: PWA screenshots for richer install UI</li>
+<li>[x] Mobile bottom tab bar — live on 20 public pages (see PWA section)</li>
+<li>[ ] Fix GitHub bio typo ("freelancec") — token lacked account scope</li>
+<li>[x] <strong>DECIDED (owner, 6 Nov 2026):</strong> the legacy standalone marketing domain is retired and <strong>must not be used anywhere in this project</strong>; all active references point to <code>mkt.gabochie.com</code>. The SME productivity/revenue tools become part of the <strong>Gabochie Design product pipeline</strong> (alongside Gabochie Marketing, BuildCostGH, GHBC, AEC Agent API, AEC Project OS). Proposal §7 now anchors the machinery story on <code>mkt.gabochie.com</code> — no further edits needed. Keep the product name under the existing "Gabochie Design → Products/Membership" structure rather than re-launching a separate domain.</li>
+<li>[ ] Before retirement: check github.com/gabochie repos (20 total) for a backup of the legacy marketing codebase; screenshot/archive its best tools (quote automation, WhatsApp scripts) as product-iteration baseline</li>
+<li>[x] <strong>Do not renew or re-register the legacy domain.</strong> Leave it parked/unused; all active references are <code>mkt.gabochie.com</code> (owner decision, 6 Nov 2026)</li>
+</ul>
+  <footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com · 27 November 2026</footer>
+</article>
+<a class="back" href="/">← Workspace</a>
+</body>
+</html>

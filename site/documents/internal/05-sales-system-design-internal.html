@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urgent Sales-System Design — DS Construction Limited (MVSS) · DS Construction Workspace</title>
+<style>
+  @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family:"Playfair"; font-style:italic; src:url(/assets/fonts/PlayfairDisplay-Italic.ttf); }
+  @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
+  :root { --ink:#11161c; --paper:#faf8f2; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --line:#e5dfd1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eeeadf; color:#2b3138; font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.7; }
+  .topbar { background:var(--ink); color:var(--ivory); padding:14px 5vw; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .topbar a { color:var(--gold); text-decoration:none; font-size:12px; letter-spacing:.08em; }
+  .topbar b { font-family:"Playfair",serif; letter-spacing:.14em; font-size:14px; }
+  .topbar small { display:block; color:#8b9299; font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+  .sheet { max-width:960px; margin:32px auto 64px; background:#fff; border:1px solid var(--line); box-shadow:0 10px 40px rgba(17,22,28,.06); padding:clamp(28px,6vw,72px); }
+  .eyebrow { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold2); margin-bottom:12px; }
+  h1 { font-family:"Playfair",serif; font-size:clamp(28px,4vw,46px); line-height:1.12; margin:0 0 10px; color:var(--ink); }
+  h2 { font-family:"Marcellus",serif; font-size:25px; font-weight:400; margin:34px 0 10px; color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:8px; }
+  h3 { font-family:"Marcellus",serif; font-size:19px; font-weight:400; margin:24px 0 8px; color:var(--ink); }
+  h4 { font-size:15px; margin:18px 0 6px; color:var(--ink); }
+  p, li { color:#3e464e; }
+  a { color:var(--gold2); }
+  ul, ol { padding-left:22px; margin:10px 0 16px; }
+  li { margin:5px 0; }
+  table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+  th { background:var(--ink); color:var(--ivory); font-family:"Marcellus",serif; font-weight:400; text-align:left; padding:9px 11px; border:1px solid var(--ink); }
+  td { padding:9px 11px; border:1px solid var(--line); vertical-align:top; }
+  tr:nth-child(even) td { background:#faf8f2; }
+  blockquote { margin:18px 0; padding:12px 18px; border-left:3px solid var(--gold); background:#f7f0dc; color:#6a5a34; }
+  code { background:#f3eee2; padding:2px 5px; font-size:.92em; }
+  pre { background:var(--ink); color:var(--ivory); padding:16px; overflow:auto; }
+  pre code { background:none; color:inherit; padding:0; }
+  hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+  .meta { color:var(--sand); font-size:13px; margin-bottom:26px; }
+  .back { position:fixed; left:14px; bottom:14px; z-index:50; background:var(--ink); color:var(--gold); border:1px solid var(--gold2); border-radius:999px; padding:7px 13px; font-size:11px; letter-spacing:.1em; text-decoration:none; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+  .back:hover { background:#2a3440; }
+  footer { text-align:center; color:#8b9299; font-size:11px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line); }
+  @media print {
+    body { background:#fff; }
+    .topbar,.back { display:none; }
+    .sheet { margin:0; border:0; box-shadow:none; padding:0; max-width:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><span><b>DS CONSTRUCTION</b><small>Engagement workspace · Internal / Confidential</small></span><a href="/">← Workspace home</a></div>
+<article class="sheet">
+  <div class="eyebrow">Internal / Confidential</div>
+  <h1 id="urgent-sales-system-design-ds-construction-limited-mvss">Urgent Sales-System Design — DS Construction Limited (MVSS)</h1>
+<p><strong>Companion to:</strong> <code>03-solutions-action-plan-internal.md</code> · <code>04-budget-and-consultant-fees-confidential.md</code>
+<strong>Prepared:</strong> 6 November 2026
+<strong>Context:</strong> Family-owned (MD + wife handling HR), 11–50 staff, quote-driven fabrication. Diagnosis: sales results leak from <strong>absence of system</strong> — not absence of product or reputation. This document defines what to install <strong>immediately</strong> (while the sustainable business system is built in parallel over 12–24 months).</p>
+<hr />
+<h2 id="1-why-sales-is-the-emitting-problem-logic-chain">1. Why sales is the emitting problem (logic chain)</h2>
+<table>
+<thead>
+<tr>
+<th>Observed issue</th>
+<th>Root cause</th>
+<th>System fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leads arrive by phone/WhatsApp randomly, from different numbers</td>
+<td>No single intake point, no lead log</td>
+<td>One WhatsApp Business line + CRM log (C1)</td>
+</tr>
+<tr>
+<td>Quoting is ad-hoc → slow, inconsistent pricing</td>
+<td>No rate card, no templates, no SLA</td>
+<td>Price architecture + quoting SOP (C2)</td>
+</tr>
+<tr>
+<td>Nothing is followed up → silent losses</td>
+<td>No cadence ownership</td>
+<td>3-touch follow-up rule (C3)</td>
+</tr>
+<tr>
+<td>Owner personally sells → no capacity, no visibility</td>
+<td>No pipeline, no stage rules</td>
+<td>Staged pipeline + weekly review (C4)</td>
+</tr>
+<tr>
+<td>Family firm: nobody's clearly in charge of sales ops</td>
+<td>Roles undefined</td>
+<td>Role charter (Section 5) — important in a husband/wife structure</td>
+</tr>
+<tr>
+<td>Cash gets strangled mid-project</td>
+<td>Payment milestone not systematised</td>
+<td>Deposit/milestone commercial standard (C5)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-the-minimum-viable-sales-system-install-in-30-days">2. The Minimum Viable Sales System (install in 30 days)</h2>
+<h3 id="c1-central-intake-lead-log-week-1">C1 — Central intake &amp; lead log (Week 1)</h3>
+<ul>
+<li><strong>One public sales number/WhatsApp line</strong> (the +233 20 811 7328 or +233 244 360 846) — print on website, GBP, social bios, vans, emails. Remove/retire secondary numbers for lead purposes; keep them as internal.</li>
+<li><strong>HubSpot Free CRM (or Zoho)</strong>: every lead logged same day with: source (WhatsApp/call/site/walk-in/referral), segment, product interest, need-by date, next action + date.</li>
+<li>WhatsApp Business greeting flow: <em>auto-reply — welcome, ask 3 questions:</em> project type (home/office/institution), product category, timeframe → then route to the right playbook.</li>
+</ul>
+<h3 id="c2-quote-the-fastest-person-in-the-room-wins-week-12">C2 — Quote the fastest person in the room wins (Week 1–2)</h3>
+<p>Your biggest marketing asset is <strong>quoting speed.</strong> Ghanaian standard is weeks; set and publish:
+- <strong>Enquiry response SLA: within 24 hours</strong> (message acknowledging + booking survey or sending rate card)
+- <strong>Standard products:</strong> a <strong>rate card</strong> of pre-priced configs (sliding/spancasement windows, doors, burglarproofs, mosquito nets, showers) with size bands and material tiers — quote in <strong>24–48h without a survey</strong>.
+- <strong>Custom/jobs needing survey:</strong> measure on-site, quote in <strong>≤3 working days</strong>, using BOQ template (Excel) with standard margin rules per product family (curtain walls vs cladding vs windows have different margin/risk profiles — decide them once, not per-quote).
+- Pre-write the <strong>contract template</strong> + <strong>survey form</strong> + <strong>customer-facing acceptance form</strong>.</p>
+<h3 id="c3-follow-up-cadence-deploy-in-week-1">C3 — Follow-up cadence (deploy in Week 1)</h3>
+<p>Rule of three: every quote gets <strong>≥3 touches</strong> — day 2 (answer questions), day 7 (call), day 14 (WhatsApp final nudge with a photo/proof asset tied to their product — "this is the exact system we installed for a school in Accra"). Log each touch. Quotes not followed = quotes lost by default.</p>
+<h3 id="c4-pipeline-reviews-week-24">C4 — Pipeline &amp; reviews (Week 2–4)</h3>
+<p>Stages: <strong>New → Contacted → Survey booked → Quoted → Verbal → Won / Lost (record reason: price/competitor/schedule/no budget/silent)</strong>.
+- <strong>Daily:</strong> 15-min stand-up (MD + whoever is Sales Coordinator) — review all new leads &amp; overdue follow-ups.
+- <strong>Weekly:</strong> 30-min pipeline review — count quotes sent, value, wins, loss reasons, response SLA compliance → 5-line dashboard (see KPIs below).
+- One screen: everything in CRM "Dashboard" — no fancy BI needed yet.</p>
+<h3 id="c5-commercial-standard-week-1-decision-protect-cash">C5 — Commercial standard (Week 1 decision, protect cash)</h3>
+<p>Ghana fabrication reality: client-upfront-funding needed for materials.
+- Policy: <strong>50–60% deposit</strong> (materials) / <strong>milestone payments</strong> (fabrication 25–30%, installation 10–20%) / final on handover.
+- Foundation for warranty marketing: published warranty terms are a sales asset; they require this policy to stay honest.</p>
+<hr />
+<h2 id="3-three-targeted-playbooks-same-pipeline-different-scripts">3. Three targeted playbooks (same pipeline, different scripts)</h2>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Who leads</th>
+<th>Playbook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Institutional/Corporate B2B</strong> (schools, developers, corporates, government)</td>
+<td>MD personally</td>
+<td>Request tender/spec docs → send case studies + trade pack (S5) → site visit done by MD → deliver quote in person, followed up with BOQ + warranty. One architect relationship can be worth 5 years of residential work.</td>
+</tr>
+<tr>
+<td><strong>Architects &amp; specifiers</strong></td>
+<td>MD (relationship)</td>
+<td>Spec library, WhatsApp check-ins on upcoming projects, invite to factory, "come design with us" tours. Spec-buyers don't buy on price — remove friction to <em>getting specified</em>.</td>
+</tr>
+<tr>
+<td><strong>Residential homeowners</strong></td>
+<td>Sales Coordinator (script-based)</td>
+<td>WhatsApp-first: rate card + 3 project photos + deposit terms; survey where geographically sensible in Accra. Convert fast, low-touch; don't consume MD's time.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-kpi-dashboard-from-week-2-review-weekly">4. KPI dashboard (from Week 2; review weekly)</h2>
+<table>
+<thead>
+<tr>
+<th>KPI</th>
+<th>Standard/Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>responds to new leads → time-to-response</td>
+<td>&lt; 24 hours (target 4 h)</td>
+</tr>
+<tr>
+<td>Time survey-to-quote</td>
+<td>≤ 3 working days</td>
+</tr>
+<tr>
+<td>Quotes sent / month</td>
+<td>15–30 (from ~untracked today)</td>
+</tr>
+<tr>
+<td>Win rate (quotes → won)</td>
+<td>≥ 30–40% fabrication norm</td>
+</tr>
+<tr>
+<td>Average deal size + channel mix</td>
+<td>tracked from month 1 (baseline)</td>
+</tr>
+<tr>
+<td>Referrals &amp; repeat share of won deals</td>
+<td>≥ 25–30% (should be high given 26-yr reputation now)</td>
+</tr>
+<tr>
+<td>Lost-reason tally</td>
+<td>monthly top-2 reasons reported to MD</td>
+</tr>
+</tbody>
+</table>
+<p>The Weekly 5-line dashboard gives you the numbers a full <strong>rev ops system</strong> will need later — so the MVSS isn't throwaway, it's the seed of the sustainable system.</p>
+<hr />
+<h2 id="5-roles-in-a-family-firm-spell-it-out-prevent-the-classic-conflict">5. Roles in a family firm (spell it out — prevent the classic conflict)</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Person</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sales Lead / closing senior deals</td>
+<td><strong>MD (husband)</strong></td>
+<td>B2B closing, pricing approval above pre-set bands, institutional relationships</td>
+</tr>
+<tr>
+<td>Sales Coordinator (operations)</td>
+<td><strong>To designate Week 1</strong></td>
+<td>CRM hygiene, quote assembly, follow-up reminders, site-survey booking, KPI dashboard</td>
+</tr>
+<tr>
+<td>HR &amp; bookkeeping</td>
+<td><strong>Founder-wife</strong> (stays)</td>
+<td>Continue HR; optionally own "customer service/complaints liaison" at handover stage if she prefers — do <strong>not</strong> put selling on her plate. In a family firm, separating family admin from sales operations avoids resentment and overload.</td>
+</tr>
+<tr>
+<td>Production interface</td>
+<td>Workshop foreman</td>
+<td>Survey scheduling, fabrication scheduling priority board fed by won quotes</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design principle:</strong> one person has the CRM owner title. It doesn't need to be the wife; it can be a trusted admin or first sales hire later — but it must be <strong>one named person on the org chart</strong>, not "everyone." When your Year-1 marketing budget (Tier 2) funds an added <strong>BD executive</strong>, he/she inherits pipeline stage-3 (surveying/qualifying) from the MD.</p>
+<hr />
+<h2 id="6-path-from-mvss-sustainable-business-system">6. Path from MVSS → sustainable business system</h2>
+<ul>
+<li><strong>Now (Days 0–30):</strong> MVSS live—intake, SLA, templates, cadence, dashboard, roles.</li>
+<li><strong>Months 2–6:</strong> Harden via handbooks — quoting SOP v2, commission policy for salespeople, objection library, CRM automation (auto follow-up reminders).</li>
+<li><strong>Months 6–12:</strong> Integrate with marketing engine (source-level ROI: which channels create quotes/wins); extend to project-ops interface (survey → fabrication → install → warranty statuses visible to sales for status-update calls — a huge trust point in Ghana).</li>
+<li><strong>Year 2 (with the 5-year roadmap):</strong> Rev-ops system — CRM + accounting + production planning connected, forecasting by product line, partner-developer portal; consider <strong>ISO 9001-style documented process</strong> for institutional tendering edge.</li>
+</ul>
+<p><strong>Quick-win by design:</strong> this system can be live in 30 days at near-GHS 0 cash cost (free CRM, WhatsApp, templates, discipline). Its returns are immediate — faster quotes and consistent follow-up are worth more than any ad spend at this stage of the business.</p>
+<hr />
+<p><em>Return to <code>README.md</code> for index.</em></p>
+  <footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com · 27 November 2026</footer>
+</article>
+<a class="back" href="/">← Workspace</a>
+</body>
+</html>

@@ -6,7 +6,7 @@
 
 | URL | Status | Note |
 |---|---|---|
-| gabochie.com | ✅ LIVE | Gabochie Corp HQ site — working |
+| gabochie.com | ✅ LIVE | Gabochie Design parent site — working |
 | github.com/gabochie | ✅ live | 20 repos; bio says "Available for projects and freelance" (typo: "freelancec" — fix) |
 | gabochie/mkt-gabochie | ✅ repo active | Renamed from `gabochie-mkt`. Static HTML site: index.html, blog/, services/, tools/, admin/, client/, assets/, manifest.json, sw.js, CNAME |
 | mkt.gabochie.com | ✅ LIVE | **Owner choice 6 Nov 2026 — canonical subdomain** (prefers `mkt` over `marketing`). Serves from GitHub Pages (CNAME → gabochie.github.io, DNS-only). Repo: `gabochie/mkt-gabochie`, Pages source branch **`staging`** (root). Custom domain + CNAME file fixed to `mkt.gabochie.com`; `marketing.gabochie.com` fully removed (NXDOMAIN) |
@@ -41,7 +41,7 @@
 The proposal references the consultant's live machinery: a **dead link is a credibility leak**. Actions:
 - Redeploy before pitching, OR
 - Edit proposal references (already sanitized: client-facing material now anchors on `mkt.gabochie.com`, which is live, plus Archinect).
-- Legacy standalone domain retired — **not used anywhere in this project**. All active references point to `mkt.gabochie.com`. The SME-tools offer lives as a product under Gabochie Corp (`studio.gabochie.com` / Gabochie Corp products) rather than a separate lifetime domain.
+- Legacy standalone domain retired — **not used anywhere in this project**. All active references point to `mkt.gabochie.com`. The SME-tools offer lives as a product under Gabochie Design (`studio.gabochie.com` / Gabochie Design products) rather than a separate lifetime domain.
 
 ## Follow-ups for Gideon
 
@@ -54,6 +54,6 @@ The proposal references the consultant's live machinery: a **dead link is a cred
 - [ ] Optional: PWA screenshots for richer install UI
 - [x] Mobile bottom tab bar — live on 20 public pages (see PWA section)
 - [ ] Fix GitHub bio typo ("freelancec") — token lacked account scope
-- [x] **DECIDED (owner, 6 Nov 2026):** the legacy standalone marketing domain is retired and **must not be used anywhere in this project**; all active references point to `mkt.gabochie.com`. The SME productivity/revenue tools become part of the **Gabochie Corp product pipeline** (alongside Gabochie Design, BuildCostGH, GHBC, AEC Agent API, AEC Project OS). Proposal §7 now anchors the machinery story on `mkt.gabochie.com` — no further edits needed. Keep the product name under the existing "Gabochie Corp → Products/Membership" structure rather than re-launching a separate domain.
+- [x] **DECIDED (owner, 6 Nov 2026):** the legacy standalone marketing domain is retired and **must not be used anywhere in this project**; all active references point to `mkt.gabochie.com`. The SME productivity/revenue tools become part of the **Gabochie Design product pipeline** (alongside Gabochie Marketing, BuildCostGH, GHBC, AEC Agent API, AEC Project OS). Proposal §7 now anchors the machinery story on `mkt.gabochie.com` — no further edits needed. Keep the product name under the existing "Gabochie Design → Products/Membership" structure rather than re-launching a separate domain.
 - [ ] Before retirement: check github.com/gabochie repos (20 total) for a backup of the legacy marketing codebase; screenshot/archive its best tools (quote automation, WhatsApp scripts) as product-iteration baseline
 - [x] **Do not renew or re-register the legacy domain.** Leave it parked/unused; all active references are `mkt.gabochie.com` (owner decision, 6 Nov 2026)

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS Construction Limited — From Strategy to App: The Command Center Concept · DS Construction Workspace</title>
+<style>
+  @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family:"Playfair"; font-style:italic; src:url(/assets/fonts/PlayfairDisplay-Italic.ttf); }
+  @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
+  :root { --ink:#11161c; --paper:#faf8f2; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --line:#e5dfd1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eeeadf; color:#2b3138; font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.7; }
+  .topbar { background:var(--ink); color:var(--ivory); padding:14px 5vw; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .topbar a { color:var(--gold); text-decoration:none; font-size:12px; letter-spacing:.08em; }
+  .topbar b { font-family:"Playfair",serif; letter-spacing:.14em; font-size:14px; }
+  .topbar small { display:block; color:#8b9299; font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+  .sheet { max-width:960px; margin:32px auto 64px; background:#fff; border:1px solid var(--line); box-shadow:0 10px 40px rgba(17,22,28,.06); padding:clamp(28px,6vw,72px); }
+  .eyebrow { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold2); margin-bottom:12px; }
+  h1 { font-family:"Playfair",serif; font-size:clamp(28px,4vw,46px); line-height:1.12; margin:0 0 10px; color:var(--ink); }
+  h2 { font-family:"Marcellus",serif; font-size:25px; font-weight:400; margin:34px 0 10px; color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:8px; }
+  h3 { font-family:"Marcellus",serif; font-size:19px; font-weight:400; margin:24px 0 8px; color:var(--ink); }
+  h4 { font-size:15px; margin:18px 0 6px; color:var(--ink); }
+  p, li { color:#3e464e; }
+  a { color:var(--gold2); }
+  ul, ol { padding-left:22px; margin:10px 0 16px; }
+  li { margin:5px 0; }
+  table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+  th { background:var(--ink); color:var(--ivory); font-family:"Marcellus",serif; font-weight:400; text-align:left; padding:9px 11px; border:1px solid var(--ink); }
+  td { padding:9px 11px; border:1px solid var(--line); vertical-align:top; }
+  tr:nth-child(even) td { background:#faf8f2; }
+  blockquote { margin:18px 0; padding:12px 18px; border-left:3px solid var(--gold); background:#f7f0dc; color:#6a5a34; }
+  code { background:#f3eee2; padding:2px 5px; font-size:.92em; }
+  pre { background:var(--ink); color:var(--ivory); padding:16px; overflow:auto; }
+  pre code { background:none; color:inherit; padding:0; }
+  hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+  .meta { color:var(--sand); font-size:13px; margin-bottom:26px; }
+  .back { position:fixed; left:14px; bottom:14px; z-index:50; background:var(--ink); color:var(--gold); border:1px solid var(--gold2); border-radius:999px; padding:7px 13px; font-size:11px; letter-spacing:.1em; text-decoration:none; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+  .back:hover { background:#2a3440; }
+  footer { text-align:center; color:#8b9299; font-size:11px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line); }
+  @media print {
+    body { background:#fff; }
+    .topbar,.back { display:none; }
+    .sheet { margin:0; border:0; box-shadow:none; padding:0; max-width:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><span><b>DS CONSTRUCTION</b><small>Engagement workspace · Internal / Confidential</small></span><a href="/">← Workspace home</a></div>
+<article class="sheet">
+  <div class="eyebrow">Internal / Confidential</div>
+  <h1 id="ds-construction-limited-from-strategy-to-app-the-command-center-concept">DS Construction Limited — From Strategy to App: The Command Center Concept</h1>
+<p><strong>Confidential · Internal consultant document</strong>
+<strong>Date:</strong> 27 November 2026
+<strong>Owner:</strong> Gideon B. Abochie — Founder, Gabochie Design · Gabochie Marketing</p>
+<p>Companion docs: <code>Client Acquisition Yardstick.md</code> · <code>15-findings-solution-cost-and-timeline.md</code> · <code>internal/10-strategic-diagnosis-and-transformation-roadmap.html</code> · <code>internal/13-emergency-sales-strategy.html</code> · <code>client/03-30-day-non-negotiable-foundations.md</code></p>
+<hr />
+<h2 id="1-critical-view-what-the-project-already-is">1. Critical view — what the project already is</h2>
+<p>The project is currently <strong>100% strategy, findings, and paperwork</strong>:</p>
+<ul>
+<li>Findings → 7 gaps, revenue leak, cash emergency, acquisition gaps.</li>
+<li>Solution → 90-day sprint, proof layer, full sales system.</li>
+<li>Cost → GHS figures per solution.</li>
+<li>Timeline → 30/90 days, full engine.</li>
+</ul>
+<p>There is no <strong>execution layer</strong> yet. The gap between "a brilliant diagnosis" and "a company that acts on it" is exactly where the urgent problem lives.</p>
+<h2 id="2-recommended-app-the-command-center">2. Recommended app: <strong>The Command Center</strong></h2>
+<p><strong>Concept:</strong> a web app that becomes DS Construction's <strong>sales &amp; acquisition operating system</strong> — turning the strategy into daily execution. Later productizable as the Ghanaian glazing-acquisition OS.</p>
+<p><strong>Critical design stance:</strong> start lightweight. The 90-day sprint forbids new tools/spending — so Phase 1 should be a lightweight internal tool (simple web app or spreadsheet-backed dashboard), not a heavyweight CRM.</p>
+<h2 id="3-what-the-app-specifically-does-modules">3. What the app specifically does — modules</h2>
+<h3 id="module-1-cash-sprint-board-build-first-urgent-problem">Module 1 — Cash &amp; Sprint Board <em>(build first — urgent problem)</em></h3>
+<ul>
+<li><strong>Scoreboard:</strong> the five numbers — conversations, quotes sent, follow-ups due→done, cash collected, orders won. Weekly tracking + targets.</li>
+<li><strong>Debtors:</strong> name, contact, amount owed, promise-to-pay date, status.</li>
+<li><strong>Milestone billing:</strong> milestones reached vs. invoiced.</li>
+<li><strong>Open quotes revival:</strong> quotes &lt; 6 months old, follow-up status.</li>
+<li><strong>Deposit/policy compliance:</strong> 50% deposits, cash-on-completion, milestone billing.</li>
+</ul>
+<h3 id="module-2-outreach-engine">Module 2 — Outreach Engine</h3>
+<ul>
+<li><strong>Lists:</strong> 5 lists — 26-year roster; live sites; architects/consultants; lapsed enquiries; new names.</li>
+<li><strong>Fast-cash menu:</strong> A–F offers with scripts.</li>
+<li><strong>Daily rhythm log:</strong> calls/WhatsApp activity per the sprint cadence.</li>
+</ul>
+<h3 id="module-3-pipeline-lead-capture-post-sprint-phase-2">Module 3 — Pipeline &amp; Lead Capture <em>(post-sprint, Phase 2+)</em></h3>
+<ul>
+<li>Stages: enquiry → site inspection → quote → won/lost.</li>
+<li>Qualified-lead intake (WhatsApp/web).</li>
+</ul>
+<h3 id="module-4-proof-content-post-sprint">Module 4 — Proof &amp; Content <em>(post-sprint)</em></h3>
+<ul>
+<li>GBP/review/content calendar, Heritage portfolio delivery tracking.</li>
+</ul>
+<h3 id="module-5-strategy-finance-tracker">Module 5 — Strategy &amp; Finance Tracker</h3>
+<ul>
+<li>Findings/solution/cost/timeline phases; sprint version amendments.</li>
+</ul>
+<h2 id="4-critical-design-principles-for-the-app">4. Critical design principles for the app</h2>
+<ol>
+<li><strong>Sprint-first:</strong> lightweight in Phase 1 — spreadsheet-backed or simple web app. No heavy CRM before the sprint.</li>
+<li><strong>Encode rules as guardrails:</strong> fast-cash menu, deposit policy, 48-hour quote SLA, kill-or-double, one experiment/week.</li>
+<li><strong>Compliance boundaries:</strong> no paid ads, no fake reviews, no customer-list uploads to ad platforms during the sprint.</li>
+<li><strong>Evolution path:</strong> Command Center → full strategic sales system → productized acquisition OS.</li>
+</ol>
+<h2 id="5-phased-build">5. Phased build</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Scope</th>
+<th>Duration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phase 1</td>
+<td>Cash Sprint Board + scoreboard + lists (lightweight)</td>
+<td>Days 1–30</td>
+</tr>
+<tr>
+<td>Phase 2</td>
+<td>Full sprint modules (outreach, pipeline intake, proof/content)</td>
+<td>Days 30–90</td>
+</tr>
+<tr>
+<td>Phase 3</td>
+<td>Full sales system; app becomes the engine</td>
+<td>Day 90+ → ~12–24 months</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-what-the-app-would-not-be">6. What the app would NOT be</h2>
+<ul>
+<li>Not a full CRM day one.</li>
+<li>Not marketing automation (no ad spend allowed).</li>
+<li>Not review-generation (policy).</li>
+</ul>
+<hr />
+<p><em>Next step: turn Module 1 into a concrete tool spec / build ticket (e.g., spreadsheet + simple dashboard vs. web app), then layer Modules 2–5.</em></p>
+  <footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com · 27 November 2026</footer>
+</article>
+<a class="back" href="/">← Workspace</a>
+</body>
+</html>

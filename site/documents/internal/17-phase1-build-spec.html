@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS Construction Limited — Phase 1 Build Spec: Cash Sprint Board · DS Construction Workspace</title>
+<style>
+  @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family:"Playfair"; font-style:italic; src:url(/assets/fonts/PlayfairDisplay-Italic.ttf); }
+  @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
+  :root { --ink:#11161c; --paper:#faf8f2; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --line:#e5dfd1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eeeadf; color:#2b3138; font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.7; }
+  .topbar { background:var(--ink); color:var(--ivory); padding:14px 5vw; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .topbar a { color:var(--gold); text-decoration:none; font-size:12px; letter-spacing:.08em; }
+  .topbar b { font-family:"Playfair",serif; letter-spacing:.14em; font-size:14px; }
+  .topbar small { display:block; color:#8b9299; font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+  .sheet { max-width:960px; margin:32px auto 64px; background:#fff; border:1px solid var(--line); box-shadow:0 10px 40px rgba(17,22,28,.06); padding:clamp(28px,6vw,72px); }
+  .eyebrow { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold2); margin-bottom:12px; }
+  h1 { font-family:"Playfair",serif; font-size:clamp(28px,4vw,46px); line-height:1.12; margin:0 0 10px; color:var(--ink); }
+  h2 { font-family:"Marcellus",serif; font-size:25px; font-weight:400; margin:34px 0 10px; color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:8px; }
+  h3 { font-family:"Marcellus",serif; font-size:19px; font-weight:400; margin:24px 0 8px; color:var(--ink); }
+  h4 { font-size:15px; margin:18px 0 6px; color:var(--ink); }
+  p, li { color:#3e464e; }
+  a { color:var(--gold2); }
+  ul, ol { padding-left:22px; margin:10px 0 16px; }
+  li { margin:5px 0; }
+  table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+  th { background:var(--ink); color:var(--ivory); font-family:"Marcellus",serif; font-weight:400; text-align:left; padding:9px 11px; border:1px solid var(--ink); }
+  td { padding:9px 11px; border:1px solid var(--line); vertical-align:top; }
+  tr:nth-child(even) td { background:#faf8f2; }
+  blockquote { margin:18px 0; padding:12px 18px; border-left:3px solid var(--gold); background:#f7f0dc; color:#6a5a34; }
+  code { background:#f3eee2; padding:2px 5px; font-size:.92em; }
+  pre { background:var(--ink); color:var(--ivory); padding:16px; overflow:auto; }
+  pre code { background:none; color:inherit; padding:0; }
+  hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+  .meta { color:var(--sand); font-size:13px; margin-bottom:26px; }
+  .back { position:fixed; left:14px; bottom:14px; z-index:50; background:var(--ink); color:var(--gold); border:1px solid var(--gold2); border-radius:999px; padding:7px 13px; font-size:11px; letter-spacing:.1em; text-decoration:none; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+  .back:hover { background:#2a3440; }
+  footer { text-align:center; color:#8b9299; font-size:11px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line); }
+  @media print {
+    body { background:#fff; }
+    .topbar,.back { display:none; }
+    .sheet { margin:0; border:0; box-shadow:none; padding:0; max-width:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><span><b>DS CONSTRUCTION</b><small>Engagement workspace · Internal / Confidential</small></span><a href="/">← Workspace home</a></div>
+<article class="sheet">
+  <div class="eyebrow">Internal / Confidential</div>
+  <h1 id="ds-construction-limited-phase-1-build-spec-cash-sprint-board">DS Construction Limited — Phase 1 Build Spec: Cash Sprint Board</h1>
+<p><strong>Confidential · Internal consultant document</strong>
+<strong>Date:</strong> 27 November 2026
+<strong>Owner:</strong> Gideon B. Abochie — Founder, Gabochie Design · Gabochie Marketing
+<strong>Context:</strong> <code>16-app-concept.md</code> · <code>15-findings-solution-cost-and-timeline.md</code> · <code>13-emergency-sales-strategy.html</code> · <code>Client Acquisition Yardstick.md</code></p>
+<hr />
+<h2 id="1-objective">1. Objective</h2>
+<p>Build <strong>Phase 1 of The Command Center</strong> — the <strong>Cash &amp; Sprint Board</strong> — as the lightweight execution tool for DS Construction, aimed at the <strong>most urgent problem</strong> (cash-flow + sales-engine emergency ahead of the December freeze).</p>
+<h2 id="2-scope">2. Scope</h2>
+<p><strong>In scope (Module 1 only):</strong>
+- Scoreboard
+- Debtors
+- Milestone billing
+- Open quotes revival
+- Deposit / policy compliance</p>
+<p><strong>Out of scope:</strong> outreach list management UI, pipeline stages, proof/content module, full CRM.</p>
+<h2 id="3-entities-fields">3. Entities &amp; fields</h2>
+<h3 id="31-scoreboard-weekly">3.1 Scoreboard (weekly)</h3>
+<ul>
+<li>Week ending / period</li>
+<li>Conversations had</li>
+<li>Quotes sent</li>
+<li>Follow-ups due → done</li>
+<li>Cash collected</li>
+<li>Orders won</li>
+<li>Targets (set at first Monday review; floors: 100 conversations/wk, 10 quotes/wk, 3 orders/wk)</li>
+</ul>
+<h3 id="32-debtors">3.2 Debtors</h3>
+<ul>
+<li>Debtor name</li>
+<li>Contact / phone / WhatsApp</li>
+<li>Amount owed</li>
+<li>Promise-to-pay date</li>
+<li>Status (open / promised / paid / written off)</li>
+<li>Last contact date + notes</li>
+</ul>
+<h3 id="33-milestone-billing">3.3 Milestone billing</h3>
+<ul>
+<li>Project / client</li>
+<li>Milestone description</li>
+<li>Amount</li>
+<li>Status: reached / invoiced / awaiting payment</li>
+<li>Invoice date</li>
+</ul>
+<h3 id="34-open-quotes-revival">3.4 Open quotes revival</h3>
+<ul>
+<li>Quote ref</li>
+<li>Client</li>
+<li>Date issued</li>
+<li>Value</li>
+<li>Follow-up date / status</li>
+</ul>
+<h3 id="35-deposit-policy-compliance">3.5 Deposit / policy compliance</h3>
+<ul>
+<li>Order type (repair/cash, standard, site/milestone)</li>
+<li>Deposit required (%)</li>
+<li>Status (compliant / pending / breached)</li>
+</ul>
+<h2 id="4-workflows">4. Workflows</h2>
+<h3 id="daily-rhythm">Daily rhythm</h3>
+<ul>
+<li>Morning: sales block — Daniel (outreach/quotes), Gifty (debtors/invoicing); no mornings lost to yard.</li>
+<li>5 min: log every call on scoreboard (name, list, offer, next step, date).</li>
+<li>Midday: quotes for fast-cash items back within 48h; standard sizes from stock → possible.</li>
+<li>3×/week: WhatsApp status (one real project photo, one line of offer).</li>
+<li>Friday: close — cash collected this week, quotes outstanding, next week's calls pre-loaded.</li>
+</ul>
+<h3 id="weekly">Weekly</h3>
+<ul>
+<li>Monday, 30 min: run plan, measure five numbers, ask three questions, amend one experiment, kill-or-double.</li>
+</ul>
+<h3 id="sprint-days-17">Sprint (Days 1–7)</h3>
+<ul>
+<li>Debtor harvest; milestone billing; retention/final balances; open-quote revival; deposit policy live; cash baseline page.</li>
+</ul>
+<h2 id="5-acceptance-criteria-phase-1">5. Acceptance criteria (Phase 1)</h2>
+<ul>
+<li>Scoreboard live and weekly-maintained.</li>
+<li>Debtors list harvested and called.</li>
+<li>Milestone billing: reached → invoiced same day.</li>
+<li>Open quotes revival cadence running.</li>
+<li>Deposit policy live for new orders.</li>
+</ul>
+<h2 id="6-tooling-decision-phase-1">6. Tooling decision (Phase 1)</h2>
+<ul>
+<li><strong>Recommended:</strong> lightweight — spreadsheet (scoreboard, debtors, quotes) + simple dashboard / shared sheet; execution via phone + WhatsApp.</li>
+<li><strong>Alternative:</strong> lightweight web app (forms + tables) — deferred.</li>
+</ul>
+<h2 id="7-next-steps">7. Next steps</h2>
+<ul>
+<li>Build Phase 1 artifact (spreadsheet + dashboard, or web app).</li>
+<li>Execute Week 1 collection sprint actions.</li>
+</ul>
+  <footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com · 27 November 2026</footer>
+</article>
+<a class="back" href="/">← Workspace</a>
+</body>
+</html>

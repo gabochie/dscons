@@ -2,7 +2,7 @@
 
 **Status:** Draft v0.1 · 6 Nov 2026 · internal use (do not send)
 **Build status:** Landing page + interactive 16-question scorecard **LIVE** at https://mkt.gabochie.com/business-systems-audit/ (staging `ba72689` / master `54974ad`). Capture currently posts to the **free Apps Script endpoint** (same one as `free-audit.html`), so each result becomes a row in the **Leads** Google Sheet (`source = revenue-leak-scorecard`, score/band/top leaks/answers in Notes). Supabase capture is coded and the migration kept at `supabase/migrations/20261107000001_scorecard_capture.sql` (form_submissions insert policy + admin read + scorecard→lead trigger) — **switch back once the Supabase project is paid/active**, then backfill the sheet rows. Fallback on failure: prefilled WhatsApp/email handoff.
-**Owner:** Gideon B. Abochie (Gabochie Marketing)
+**Owner:** Gideon B. Abochie — Founder, Gabochie Design · Gabochie Marketing
 **One-liner:** A free 3-minute diagnostic that scores a Ghanaian SME's business systems across 8 domains and estimates, in GHS, how much revenue leaks every month — then sells the fix.
 
 ---

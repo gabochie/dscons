@@ -1,5 +1,5 @@
 # DS Construction Limited — Marketing Audit Project
-**Consultant:** Gideon B. Abochie (BArch, KNUST · Gabochie Marketing · Gabochie Design / Gabochie Corp)
+**Consultant:** Gideon B. Abochie — Founder, Gabochie Design · Gabochie Marketing (client-facing reference: mkt.gabochie.com)
 
 ## Folder structure — client-facing vs internal
 
@@ -28,7 +28,7 @@
     ├── 03-solutions-action-plan-internal.md  (delivery workplan, tips, week-by-week ops)
     ├── 04-budget-and-consultant-fees-confidential.md   (your pricing playbook — NEVER share)
     ├── 05-sales-system-design-internal.md    (method specs; share extracts as SOW after signing)
-    ├── 06-marketing-site-redeploy-runbook.md (mkt.gabochie.com is live; 30–60 min fix path inside; all active marketing references use mkt.gabochie.com; SME tools fold into the Gabochie Corp product pipeline per owner decision 6 Nov 2026)
+    ├── 06-marketing-site-redeploy-runbook.md (mkt.gabochie.com is live; 30–60 min fix path inside; all active marketing references use mkt.gabochie.com; SME tools fold into the Gabochie Design product pipeline per owner decision 6 Nov 2026)
     ├── 07-web-vendor-collaboration.md        (DS rebuilt its site — static HTML, NOT WordPress — plus new socials; RACI with their web developer, asset-ownership checklist, technical correction brief)
     ├── 09-revenue-leak-scorecard-product.md   (GABOCHIE'S OWN PRODUCT, not DS: draft product spec for a free Revenue Leak Scorecard + paid systems audit — 8 domains, 16 questions, GHS leak model, landing copy, pilot plan)
     └── build-client-html.py                   (regenerates client/*.html from the .md sources; embeds diagrams as SVG data URIs)
@@ -49,7 +49,7 @@ Also in `internal/`: `08-value-at-stake-model.md` — the revenue-leak quantific
 ## Usage notes for the pitch call
 
 - **Plain-language rule for this client:** he has said repeatedly "we are not computer people". Any new client-facing text must pass a jargon test: no CRM, SEO, KPI, BOQ, pixel, funnel, retainer — use "customer list", "show up on Google", "checklist", "price list", "monthly support". `client/00` is the template for that voice; keep new docs consistent with it.
-- **Brand & identity rule (owner correction, 9 Nov):** Gideon B. Abochie is **Founder, Gabochie Design** (design.gabochie.com — the parent practice); **Gabochie Marketing** (mkt.gabochie.com) is the child brand delivering B2B marketing outcomes. Never sign him "Principal, Gabochie Marketing" or lead with academic credentials (no BArch/KNUST in client-facing docs). Contact split: +233 26 824 8970 / admin@gabochie.com (Design, call & WhatsApp) vs +233 50 638 4917 / gabochiemarketing@gmail.com (Marketing). Older docs (01–05) still carry the old wording — sanitize before re-use.
+- **Brand & identity rule (owner correction, 9 Nov):** Gideon B. Abochie is **Founder, Gabochie Design** (the parent practice); **Gabochie Marketing** (mkt.gabochie.com) is the child brand delivering B2B marketing outcomes. Never sign him "Principal, Gabochie Marketing" or lead with academic credentials (no BArch/KNUST in client-facing docs). Contact split: +233 26 824 8970 / admin@gabochie.com (Design, call & WhatsApp) vs +233 50 638 4917 / gabochiemarketing@gmail.com (Marketing). Current HTML sources and the deploy build now carry this wording; source PDFs remain historical.
 - **Choice architecture (why we win whatever he picks):** the guide's three doors are engineered so every outcome converts. Door 1 (free sample) = zero-cost entry that proves quality and opens Door 2's pitch with the sample already in his hands. Door 2 Path A = low GHS 4,000 entry + recurring + 1% upside on 6–7-figure contracts; Path B = high one-time build fee + low-effort GHS 3k oversight, no commission leakage — and it pre-empts "we'll use our own staff". Door 3 (Option B) remains the premium path with 57% behind verification gates. Even "let me think" retains goodwill via the kept audit summary + §4's cost-of-waiting (dry-season BQ timing, K3 pressure) framing. The only truly losing branch for us — outright refusal — is addressed by Door 1 costing us nothing.
 - Proposal uses a 30-day validity & signature block — send the HTML (Print / Save as PDF) rather than the editable .md.
 - **HTML deliverables are self-contained.** Open `client/*.html` in any browser; diagrams are embedded as SVG data URIs, so they render offline. Use the on-screen **Print / Save as PDF** button for the client copy. Regenerate all client HTML after any `.md` edit with `python3 internal/build-client-html.py` (04 and 05 are table/text-based and contain no Mermaid diagrams).
@@ -57,11 +57,21 @@ Also in `internal/`: `08-value-at-stake-model.md` — the revenue-leak quantific
 - **Reference links:** use `mkt.gabochie.com` everywhere in client-facing material. Do not use the retired legacy domain anywhere in this project.
 - **Paid ads:** the client has explicitly refused paid advertising (fear of revenue-authority targeting/tracking). Do not pitch ad spend in the first 30 days; the plan is organic, owned and referral-led, with no ad pixels or audience uploads. Revisit only after Day 90, and only with written consent.
 - **Klagon showroom:** there is no frontage signboard. Signage + geotagged photos are non-negotiable Week-1/2 items for Google Business Profile prominence and buyer verification. See `client/03`.
-- **Tone audit done (6 Nov):** softened for a founder-couple (older generation, grown Gen Z children) — candid audit language stays internal; glossary added; "You have spent"-%narration removed in favour of analysis-led; the trust package = KPI-tied payments (§5) + trust architecture (§6) + the giveaway audit summary (`client/02`). Keep the softened tone in any verbal delivery too: respect the 26-year legacy first, opportunity second.
+- **Tone audit done (6 Nov):** softened for the founder and his partner (older generation, grown Gen Z children) — candid audit language stays internal; glossary added; "You have spent"-%narration removed in favour of analysis-led; the trust package = KPI-tied payments (§5) + trust architecture (§6) + the giveaway audit summary (`client/02`). Keep the softened tone in any verbal delivery too: respect the 26-year legacy first, opportunity second.
 - If DS only wants the cheaper path: fallback = portfolio Option A now, move to Option B at Day 90 review.
 - **Option D is the recommended lead.** It is the private, legacy-led B2B partnership (no public ads, no branded sponsored posts, no ad tracking) in `client/01` §5. Open the pitch with it when the client raises GRA/revenue-authority visibility or says "we could just use our own staff." Path A = done-for-you (GHS 4,000 setup + GHS 5,500/mo + 1% success fee, 3–5 guaranteed site-measurement invitations/mo); Path B = in-house engine build (GHS 12,000–15,000 setup/training + GHS 3,000/mo oversight). The close: build a free sample Heritage Portfolio from 3 iconic project photos before they pay a cedi.
 - If the client wants the digital visibility system too, layer Option B/C on top of Option D — never pitch paid ads before Day 90 or without written consent.
 - If asked "why you and not an agency?", use proposal §7 (architect + built-environment tech + shipped SME systems).
 - Keep numbering straight: **client** = 00 simple decision guide · 01 proposal · 02 audit-summary giveaway · 03 30-day foundations · 04 Option D agreement · 05 Heritage Portfolio sample. **internal** = 02 audit · 03 plan · 04 fees · 05 sales system.
+
+## Gated web workspace — Cloudflare Pages
+
+The engagement has also been packaged as a password-gated web workspace. The generated deploy root is `site/`; do not edit it directly. Rebuild and validate it with `python internal/build-site.py` and `python internal/validate-site.py`, then deploy with `wrangler pages deploy site --project-name ds-gabochie --branch main --commit-dirty=true`.
+
+- Live production URL: `https://ds-gabochie.pages.dev/` — redirects to the password screen; after login it shows the onboarding landing page
+- Gated workspace: `https://ds-gabochie.pages.dev/workspace/` — opened from the landing page; contains the portal, 14-slide web deck, client/internal documents, Cash Sprint Board, source material and shared assets
+- Custom domain: `https://ds.gabochie.com/` — active, serving the same gated workspace
+- Full workspace is behind a Pages advanced-mode password gate; the gate secret is `GATE_PASSWORD` in Cloudflare Pages and is never stored in this repository
+- Full setup, DNS and optional Cloudflare Access handoff: `internal/18-deployment-and-access-handoff.md`
 
 *All client names/marks referenced (Ashesi, GNAT, Toyota Ghana, K3, Emmaldo…) derive from public web research Nov 2026 — validate before print.*

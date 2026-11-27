@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Private workspace — DS Construction</title>
+<style>
+  :root { --ink:#0d1218; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#a8a094; --muted:#6d7680; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { min-height:100%; }
+  body {
+    font-family:"Segoe UI",Arial,sans-serif; color:var(--ivory); background:var(--ink);
+    background-image:radial-gradient(circle at 78% 12%, rgba(220,166,44,.12), transparent 42%), linear-gradient(140deg,#080c11,#141d27 60%,#0a0e13);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .shell { width:100%; max-width:440px; }
+  .mark { width:46px; height:46px; border:1px solid var(--gold); color:var(--gold); display:flex; align-items:center; justify-content:center; font:700 16px/1 Georgia,serif; transform:skew(-8deg); margin-bottom:26px; }
+  .kicker { font-size:10px; letter-spacing:.32em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
+  h1 { font:700 clamp(30px,6vw,44px)/1.1 Georgia,"Times New Roman",serif; letter-spacing:-.01em; }
+  .rule { width:52px; height:2px; background:var(--gold); margin:20px 0; }
+  p { color:var(--sand); font-size:14px; line-height:1.65; max-width:42ch; }
+  .card { margin-top:30px; background:rgba(255,255,255,.035); border:1px solid #2b3541; padding:26px; }
+  label { display:block; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold2); margin-bottom:9px; }
+  input[type=password] {
+    width:100%; padding:13px 14px; background:#0a0e13; color:var(--ivory);
+    border:1px solid #3a4350; border-radius:2px; font:15px/1.4 inherit; outline:none;
+  }
+  input[type=password]:focus { border-color:var(--gold); }
+  button {
+    width:100%; margin-top:14px; padding:13px 16px; border:0; border-radius:2px;
+    background:var(--gold); color:var(--ink); font:700 13px/1 inherit; letter-spacing:.08em;
+    text-transform:uppercase; cursor:pointer;
+  }
+  button:hover { filter:brightness(1.1); }
+  .error { margin-top:16px; padding:11px 13px; border-left:3px solid #b4543f; background:rgba(180,84,63,.12); color:#e7b3a4; font-size:13px; }
+  .foot { margin-top:28px; padding-top:18px; border-top:1px solid #222b35; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="mark">DS</div>
+  <div class="kicker">Gabochie × DS Construction</div>
+  <h1>Private<br>engagement workspace.</h1>
+  <div class="rule"></div>
+  <p>The presentation, proposals, strategy documents and the Cash Sprint Board are held here for DS Construction and Gabochie only.</p>
+  <div class="card">
+    <form method="post" action="/login">
+      <label for="password">Workspace password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" autofocus required>
+      <button type="submit">Enter workspace</button>
+    </form>
+    <div class="error" id="err" hidden>That password was not recognised. Try again.</div>
+  </div>
+  <div class="foot">Access expires after 12 hours · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com</div>
+</div>
+<script>
+  if (new URLSearchParams(location.search).get("error") === "1") {
+    document.getElementById("err").hidden = false;
+  }
+</script>
+</body>
+</html>

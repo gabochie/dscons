@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS Construction × Gabochie — The Next 90 Days</title>
+<style>
+  @font-face { font-family: "Playfair"; src: url(../internal/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family: "Marcellus"; src: url(../internal/fonts/Marcellus-Regular.ttf); }
+  :root { --ink:#0d1218; --ink2:#151c25; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#cfc8b8; --muted:#8b9299; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body { background:#05080b; color:var(--ivory); font-family:"Segoe UI",Arial,sans-serif; overflow:hidden; }
+  .deck { position:relative; width:100vw; height:100vh; }
+  .slide {
+    position:absolute; inset:0; display:none; flex-direction:column; justify-content:center;
+    padding:5.2vh 7vw 9vh; background:var(--ink);
+    background-image:radial-gradient(circle at 82% 18%, rgba(220,166,44,.10), transparent 42%), linear-gradient(135deg, rgba(255,255,255,.02), transparent 60%);
+  }
+  .slide.active { display:flex; animation:fade .35s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .kicker { font-size:clamp(9px,1.05vw,14px); letter-spacing:.32em; text-transform:uppercase; color:var(--gold); margin-bottom:2.2vh; }
+  h1 { font-family:"Playfair",Georgia,serif; font-size:clamp(34px,5.4vw,86px); line-height:1.02; font-weight:700; letter-spacing:-.01em; }
+  h2 { font-family:"Playfair",Georgia,serif; font-size:clamp(28px,4.1vw,62px); line-height:1.08; font-weight:700; }
+  h3 { font-family:"Marcellus",Georgia,serif; font-size:clamp(15px,1.75vw,26px); font-weight:400; color:var(--gold); margin-bottom:1vh; }
+  p { font-size:clamp(13px,1.5vw,22px); line-height:1.55; color:var(--sand); max-width:64ch; }
+  .lede { font-size:clamp(15px,2vw,30px); color:var(--ivory); max-width:52ch; line-height:1.35; }
+  .rule { width:58px; height:2px; background:var(--gold); margin:2.4vh 0; }
+  .grid { display:grid; gap:1.6vw; margin-top:3vh; }
+  .g2 { grid-template-columns:repeat(2,1fr); } .g3 { grid-template-columns:repeat(3,1fr); }
+  .card { border:1px solid #2a333e; background:rgba(255,255,255,.025); padding:2.2vh 1.7vw; }
+  .card .num { font-family:"Playfair",serif; font-size:clamp(20px,2.6vw,40px); color:var(--gold); line-height:1; }
+  .card .lab { font-size:clamp(10px,1vw,14px); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-top:1.2vh; }
+  .card p { font-size:clamp(11px,1.05vw,16px); margin-top:1vh; }
+  ul.clean { list-style:none; margin-top:2.4vh; }
+  ul.clean li { position:relative; padding-left:1.6em; margin:.85vh 0; font-size:clamp(12px,1.35vw,20px); color:var(--sand); }
+  ul.clean li::before { content:""; position:absolute; left:0; top:.62em; width:7px; height:7px; background:var(--gold); transform:rotate(45deg); }
+  table { width:100%; border-collapse:collapse; margin-top:2.4vh; font-size:clamp(10px,1.1vw,17px); }
+  th { text-align:left; font-size:.78em; letter-spacing:.16em; text-transform:uppercase; color:var(--gold2); padding:1.2vh 1vw; border-bottom:1px solid #38434f; }
+  td { padding:1.25vh 1vw; border-bottom:1px solid #222b35; color:var(--sand); vertical-align:top; }
+  td strong { color:var(--ivory); }
+  .big { font-family:"Playfair",serif; font-size:clamp(40px,7vw,110px); color:var(--gold); line-height:1; }
+  .quote { font-family:"Playfair",serif; font-style:italic; font-size:clamp(18px,2.6vw,40px); color:var(--ivory); max-width:44ch; line-height:1.25; }
+  .tag { display:inline-block; border:1px solid var(--gold2); color:var(--gold); padding:.5vh 1vw; font-size:clamp(9px,.95vw,13px); letter-spacing:.18em; text-transform:uppercase; margin-right:.6vw; }
+  .lockup { position:absolute; top:4vh; left:7vw; display:flex; align-items:center; gap:12px; }
+  .mark { width:30px; height:30px; border:1px solid var(--gold); color:var(--gold); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; transform:skew(-8deg); }
+  .lockup span.t { font-family:"Playfair",serif; letter-spacing:.16em; font-size:clamp(10px,1vw,14px); }
+  .foot { position:absolute; left:7vw; right:7vw; bottom:3.2vh; display:flex; justify-content:space-between; font-size:clamp(8px,.85vw,12px); letter-spacing:.14em; text-transform:uppercase; color:#5c6671; border-top:1px solid #222b35; padding-top:1.2vh; }
+  .cover { background:linear-gradient(120deg,#080c11 0%,#111922 60%,#0b1016 100%); }
+  .cover .ds { font-family:"Playfair",serif; font-size:clamp(90px,20vw,300px); line-height:.8; color:rgba(220,166,44,.10); position:absolute; right:3vw; bottom:2vh; font-weight:700; }
+  .dark-card { border-left:3px solid var(--gold); background:#111923; padding:2.4vh 1.8vw; }
+  .ctrl { position:fixed; right:2vw; bottom:3vh; display:flex; gap:8px; z-index:30; }
+  .ctrl button { width:38px; height:38px; border-radius:50%; border:1px solid #3a4350; background:#11161c; color:var(--sand); cursor:pointer; font-size:15px; }
+  .ctrl button:hover { border-color:var(--gold); color:var(--gold); }
+  #bar { position:fixed; top:0; left:0; height:3px; background:var(--gold); z-index:40; transition:width .3s ease; }
+  #count { position:fixed; right:2vw; top:3vh; font-size:11px; letter-spacing:.2em; color:var(--muted); z-index:30; }
+  .notes { display:none; }
+  @media print {
+    @page { size:landscape; margin:0; }
+    html,body { background:#fff; height:auto; overflow:visible; }
+    .deck { width:auto; height:auto; }
+    .slide { position:relative; display:flex !important; width:100vw; height:100vh; page-break-after:always; animation:none; }
+    .ctrl,#bar,#count { display:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="count"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 · Cover -->
+  <section class="slide cover active">
+    <div class="lockup"><span class="mark">DS</span><span class="t">DS CONSTRUCTION · GABOCHIE</span></div>
+    <div class="kicker">Client presentation · 27 November 2026</div>
+    <h1>The next 90 days<br>decide the next 26 years.</h1>
+    <div class="rule"></div>
+    <p class="lede">A candid look at where DS Construction stands, what the cash emergency is costing, and the three ways forward — with the cost and the clock attached to each.</p>
+    <div style="margin-top:3vh"><span class="tag">Gideon B. Abochie</span><span class="tag">Founder, Gabochie Design · Gabochie Marketing</span><span class="tag">mkt.gabochie.com</span></div>
+    <div class="ds">DS</div>
+    <div class="foot"><span>Confidential · Prepared for Daniel Sogbodjor &amp; DS Construction Limited</span><span>Press → to begin</span></div>
+  </section>
+
+  <!-- 2 · Why we are here -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">THE QUESTION</span></div>
+    <div class="kicker">01 · The real question</div>
+    <h2>Can DS deliver? Yes.<br>Can DS convert that into cash now?</h2>
+    <div class="rule"></div>
+    <p class="lede">Twenty-six years, an in-house factory, its own fleet, and blue-chip institutional clients are not in doubt. What is in doubt: whether the next 90 days are harvested or lost.</p>
+    <div class="grid g3">
+      <div class="card"><div class="num">26</div><div class="lab">Years of legacy</div><p>Trust earned — but held mostly in one person's relationships.</p></div>
+      <div class="card"><div class="num">0</div><div class="lab">Repeatable sales system</div><p>No pipeline, no follow-up discipline, no customer list.</p></div>
+      <div class="card"><div class="num">90</div><div class="lab">Days to the freeze</div><p>The cash-harvest window is mid-Nov to mid-Feb.</p></div>
+    </div>
+    <div class="foot"><span>DS Construction × Gabochie</span><span>02 / 14</span></div>
+  </section>
+
+  <!-- 3 · Findings: seven gaps -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">FINDINGS</span></div>
+    <div class="kicker">02 · What we found</div>
+    <h2>Seven gaps. None fatal today.</h2>
+    <div class="rule"></div>
+    <div class="grid g2" style="margin-top:1.5vh">
+      <ul class="clean" style="margin-top:0">
+        <li>No strategic sales system — revenue depends on the founder</li>
+        <li>No organisation built for this era — two leaders, ~16-person capability</li>
+        <li>No 5- or 10-year goals — the 2020 vision has expired</li>
+        <li>Shared-yard fabrication — the factory cannot be used as a sales tool</li>
+      </ul>
+      <ul class="clean" style="margin-top:0">
+        <li>No succession plan — the business ends with the founder</li>
+        <li>Business development is not a function — growth is personal effort</li>
+        <li>Brand and digital presence do not match the product</li>
+      </ul>
+    </div>
+    <p style="margin-top:2vh;font-size:clamp(11px,1.15vw,17px)">Year 3–5: energy becomes the binding constraint and the pipeline empties. Year 5–10: succession is forced.</p>
+    <div class="foot"><span>Findings · Strategic diagnosis</span><span>03 / 14</span></div>
+  </section>
+
+  <!-- 4 · The leak -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">THE REVENUE LEAK</span></div>
+    <div class="kicker">03 · The cost of standing still</div>
+    <h2>The leak is already in the building.</h2>
+    <div class="rule"></div>
+    <div class="big">GHS 2.6M – 14M <span style="font-family:'Segoe UI',Arial;font-size:.24em;color:var(--sand)">per year</span></div>
+    <p style="margin-top:1.5vh">Indicative range, midpoint ≈ GHS 5M+. Calibrated in Week 1 with DS's own numbers.</p>
+    <div class="grid g3">
+      <div class="card"><div class="num">1.8M</div><div class="lab">Visibility</div><p>Buyers who cannot find DS are buyers DS never quotes.</p></div>
+      <div class="card"><div class="num">1.2M</div><div class="lab">Follow-up</div><p>Quotes that die silently because nobody calls back.</p></div>
+      <div class="card"><div class="num">2.0M</div><div class="lab">Speed &amp; proof</div><p>Slow quotes and no visible evidence lose live jobs.</p></div>
+    </div>
+    <div class="foot"><span>Value-at-stake model · indicative, calibratable</span><span>04 / 14</span></div>
+  </section>
+
+  <!-- 5 · Urgent problem -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">THE URGENT PROBLEM</span></div>
+    <div class="kicker">04 · As of today</div>
+    <h2>Cash-flow + sales-engine emergency.</h2>
+    <div class="rule"></div>
+    <p class="lede">The December payment freeze is coming. Money owed to DS — unpaid invoices, unbilled milestones, retentions, final balances and old quotes — is sitting in the building while the sales engine runs on memory and goodwill.</p>
+    <div class="dark-card" style="margin-top:3vh">
+      <h3>The one rule for 90 days</h3>
+      <p style="color:var(--ivory);font-size:clamp(14px,1.7vw,25px)">Cash collected this month outranks every other measure of success.</p>
+    </div>
+    <p style="margin-top:2vh">Harvest first. Then fill the pipeline. Never the other way round.</p>
+    <div class="foot"><span>Emergency sales strategy</span><span>05 / 14</span></div>
+  </section>
+
+  <!-- 6 · The three doors -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">THE DECISION</span></div>
+    <div class="kicker">05 · Three ways forward</div>
+    <h2>Every door leads somewhere useful.</h2>
+    <div class="rule"></div>
+    <div class="grid g3">
+      <div class="card"><div class="num">01</div><h3 style="margin-top:1.2vh">See the proof</h3><p>A free Heritage Portfolio built from three of DS's iconic projects. No payment. You keep it whatever you decide.</p></div>
+      <div class="card"><div class="num">02</div><h3 style="margin-top:1.2vh">Build the engine</h3><p>Private, legacy-led partnership. Path A: we run it with you. Path B: we build it in your staff. No ads, no tracking.</p></div>
+      <div class="card"><div class="num">03</div><h3 style="margin-top:1.2vh">Full visibility</h3><p>The digital presence layer — website, Google Business Profile, proof and content — built to match the work DS already does.</p></div>
+    </div>
+    <p style="margin-top:2.5vh">Recommended: Door 1 now, Door 2 as the operating engine, Door 3 layered in after Day 90.</p>
+    <div class="foot"><span>Simple decision guide</span><span>06 / 14</span></div>
+  </section>
+
+  <!-- 7 · Solution 1 -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">SOLUTION 1</span></div>
+    <div class="kicker">06 · Primary / immediate</div>
+    <h2>90-Day Emergency Sales Sprint.</h2>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <div>
+        <h3>Days 1–7 · Harvest</h3>
+        <ul class="clean">
+          <li>Every debtor called; promise-to-pay date logged</li>
+          <li>Milestones reached → invoiced the same day</li>
+          <li>Retentions and final balances chased</li>
+          <li>Quotes from the last 6 months revived</li>
+          <li>50% deposit policy live on new orders</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Days 8–90 · Engine</h3>
+        <ul class="clean">
+          <li>Five lists: 26-year roster, live sites, architects, lapsed enquiries, new names</li>
+          <li>Fast-cash menu A–F with scripts; quotes back within 48 hours</li>
+          <li>Monday 30-minute review; one experiment per week; kill or double</li>
+          <li>Season calendar: Nov harvest · Dec–Jan freeze · Feb–Mar dry &amp; budgeted</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:2vh">Tools: the phone, WhatsApp, existing lists and the Cash Sprint Board. No new software spend.</p>
+    <div class="foot"><span>Solution 1 · 90 days</span><span>07 / 14</span></div>
+  </section>
+
+  <!-- 8 · Solution 2 -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">SOLUTION 2</span></div>
+    <div class="kicker">07 · Runs alongside</div>
+    <h2>Proof layer — 30 days.</h2>
+    <div class="rule"></div>
+    <p class="lede">The fastest way to make DS look like the 26-year operation it already is — using what is already in the building.</p>
+    <div class="grid g3">
+      <div class="card"><h3>Week 1–2</h3><p>Klagon frontage signboard quoted by Day 5, installed by Day 20. Google Business Profile verified, 20+ real photos.</p></div>
+      <div class="card"><h3>Week 2–4</h3><p>Website form, WhatsApp and schema fixes. Twenty-target trade list. Content engine: 2–3 real posts a week.</p></div>
+      <div class="card"><h3>By Day 30</h3><p>15+ genuine reviews from real clients. WhatsApp catalogue. A frontage that proves DS is there.</p></div>
+    </div>
+    <p style="margin-top:2vh">No paid ads. No fake reviews. No customer-list uploads to ad platforms.</p>
+    <div class="foot"><span>Solution 2 · 30 days</span><span>08 / 14</span></div>
+  </section>
+
+  <!-- 9 · Solution 3 -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">SOLUTION 3</span></div>
+    <div class="kicker">08 · The end state</div>
+    <h2>A sales system that survives the founder.</h2>
+    <div class="rule"></div>
+    <p class="lede">Enquiry → site inspection → quote → won/lost. Named owners. A customer list that belongs to the company, not to memory. A pipeline that can be audited and handed over.</p>
+    <div class="grid g2">
+      <div class="dark-card"><h3>90-day foundation</h3><p>The 30-day non-negotiables, the sprint, and the first pipeline disciplines.</p></div>
+      <div class="dark-card"><h3>~12–24 months</h3><p>Full engine: B2B trade channels, site hunting, proof, content, referral and succession-ready operations.</p></div>
+    </div>
+    <div class="foot"><span>Solution 3 · Full strategic sales system</span><span>09 / 14</span></div>
+  </section>
+
+  <!-- 10 · Cost and timeline -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">COST &amp; CLOCK</span></div>
+    <div class="kicker">09 · The numbers on the table</div>
+    <h2>What it costs. How long it takes.</h2>
+    <table>
+      <thead><tr><th>Solution</th><th>Cost</th><th>Duration</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1 · Emergency Sales Sprint</strong></td><td>GHS 0–600 operational + GHS 40,000 foundation fee (Option B)</td><td><strong>90 days</strong> · mid-Nov → mid-Feb</td></tr>
+        <tr><td><strong>2 · Proof layer</strong></td><td>GHS 9,300–22,000 one-time + website fixes GHS 1,500–4,500</td><td><strong>30 days</strong> · signage by Day 20</td></tr>
+        <tr><td><strong>3 · Full sales system</strong></td><td>Path A: GHS 4,000 + GHS 5,500/mo + 1% success fee<br>Path B: GHS 12,000–15,000 + GHS 3,000/mo</td><td><strong>90 days foundation + 12–24 months</strong></td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:2.4vh">Recommended sequence: Sprint now, proof in parallel, full system as the destination.</p>
+    <div class="foot"><span>Findings, solution, cost &amp; timeline</span><span>10 / 14</span></div>
+  </section>
+
+  <!-- 11 · The tool -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">THE TOOL</span></div>
+    <div class="kicker">10 · Strategy becomes execution</div>
+    <h2>The Cash Sprint Board.</h2>
+    <div class="rule"></div>
+    <p class="lede">A lightweight workspace at <strong style="color:var(--gold)">ds.gabochie.com</strong> — built to run the sprint, not to add bureaucracy.</p>
+    <div class="grid g2">
+      <ul class="clean" style="margin-top:0">
+        <li>Five-number scoreboard: conversations, quotes, follow-ups, cash, orders</li>
+        <li>Debtors: who owes, how much, promised date, last contact</li>
+      </ul>
+      <ul class="clean" style="margin-top:0">
+        <li>Milestones reached vs. invoiced · old quotes to revive</li>
+        <li>Deposit policy compliance on every new order</li>
+      </ul>
+    </div>
+    <p style="margin-top:2.5vh">One browser tab. One weekly review. Data stays in the browser on the device that enters it.</p>
+    <div class="foot"><span>Phase 1 · Deployed with this presentation</span><span>11 / 14</span></div>
+  </section>
+
+  <!-- 12 · Trust -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">WHY THIS IS SAFE</span></div>
+    <div class="kicker">11 · Trust architecture</div>
+    <h2>You pay for proof, not promises.</h2>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <ul class="clean" style="margin-top:0">
+        <li>The Heritage Portfolio sample is free and yours to keep</li>
+        <li>Payments tied to KPIs and verification gates</li>
+        <li>No paid ads, no ad pixels, no uploads of your customer list</li>
+      </ul>
+      <ul class="clean" style="margin-top:0">
+        <li>An architect who understands fabrication and installation</li>
+        <li>Systems already shipped for SMEs in Ghana</li>
+        <li>Nothing is presented that DS's own work cannot back up</li>
+      </ul>
+    </div>
+    <div class="quote" style="margin-top:3vh">"Respect the 26 years first. Opportunity second."</div>
+    <div class="foot"><span>Gabochie Design · Gabochie Marketing</span><span>12 / 14</span></div>
+  </section>
+
+  <!-- 13 · Next steps -->
+  <section class="slide">
+    <div class="lockup"><span class="mark">DS</span><span class="t">THE CALENDAR</span></div>
+    <div class="kicker">12 · What happens next</div>
+    <h2>Four dates to remember.</h2>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <div class="card"><div class="num">Day 1–7</div><h3 style="margin-top:1vh">Harvest</h3><p>Debtors called, milestones invoiced, old quotes revived, deposit rule live, scoreboard open.</p></div>
+      <div class="card"><div class="num">Day 20</div><h3 style="margin-top:1vh">Frontage</h3><p>Klagon signboard installed and geotagged; Google Business Profile verified with real photos.</p></div>
+      <div class="card"><div class="num">Day 30</div><h3 style="margin-top:1vh">Proof</h3><p>Foundations locked, 15+ genuine reviews, trade list active, content rhythm running.</p></div>
+      <div class="card"><div class="num">Day 90</div><h3 style="margin-top:1vh">Review</h3><p>Measure the five numbers. Kill or double. Decide on the full system.</p></div>
+    </div>
+    <div class="foot"><span>Day-30 / Day-90 checklists</span><span>13 / 14</span></div>
+  </section>
+
+  <!-- 14 · The ask -->
+  <section class="slide cover">
+    <div class="lockup"><span class="mark">DS</span><span class="t">THE ASK</span></div>
+    <div class="kicker">13 · Today's decision</div>
+    <h2>Pick a door.<br>Start the clock.</h2>
+    <div class="rule"></div>
+    <p class="lede">Take the free sample. Approve the 90-day sprint. Lock the owners and the Monday review. Everything else follows from those three moves.</p>
+    <div style="margin-top:3vh"><span class="tag">Free sample first</span><span class="tag">KPI-tied fees</span><span class="tag">No paid ads</span></div>
+    <p style="margin-top:3vh;font-size:clamp(11px,1.15vw,17px)">Full documents, the yardstick and the Cash Sprint Board are in this workspace: <strong style="color:var(--gold)">ds.gabochie.com</strong></p>
+    <div class="foot"><span>Prepared for Daniel Sogbodjor · 27 November 2026</span><span>End · Press Home to restart</span></div>
+  </section>
+
+</div>
+
+<div class="ctrl">
+  <button id="prev" title="Previous (←)">‹</button>
+  <button id="next" title="Next (→)">›</button>
+  <button id="print" title="Print / Save as PDF">⎙</button>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    document.getElementById('bar').style.width = ((i + 1) / slides.length * 100) + '%';
+    document.getElementById('count').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  }
+  document.getElementById('next').addEventListener('click', () => show(i + 1));
+  document.getElementById('prev').addEventListener('click', () => show(i - 1));
+  document.getElementById('print').addEventListener('click', () => window.print());
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight',' ','PageDown'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.ctrl')) return;
+    if (e.clientX > window.innerWidth * 0.72) show(i + 1);
+    else if (e.clientX < window.innerWidth * 0.28) show(i - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS Construction Workspace — Deployment & Access Handoff · DS Construction Workspace</title>
+<style>
+  @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family:"Playfair"; font-style:italic; src:url(/assets/fonts/PlayfairDisplay-Italic.ttf); }
+  @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
+  :root { --ink:#11161c; --paper:#faf8f2; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --line:#e5dfd1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eeeadf; color:#2b3138; font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.7; }
+  .topbar { background:var(--ink); color:var(--ivory); padding:14px 5vw; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .topbar a { color:var(--gold); text-decoration:none; font-size:12px; letter-spacing:.08em; }
+  .topbar b { font-family:"Playfair",serif; letter-spacing:.14em; font-size:14px; }
+  .topbar small { display:block; color:#8b9299; font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+  .sheet { max-width:960px; margin:32px auto 64px; background:#fff; border:1px solid var(--line); box-shadow:0 10px 40px rgba(17,22,28,.06); padding:clamp(28px,6vw,72px); }
+  .eyebrow { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold2); margin-bottom:12px; }
+  h1 { font-family:"Playfair",serif; font-size:clamp(28px,4vw,46px); line-height:1.12; margin:0 0 10px; color:var(--ink); }
+  h2 { font-family:"Marcellus",serif; font-size:25px; font-weight:400; margin:34px 0 10px; color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:8px; }
+  h3 { font-family:"Marcellus",serif; font-size:19px; font-weight:400; margin:24px 0 8px; color:var(--ink); }
+  h4 { font-size:15px; margin:18px 0 6px; color:var(--ink); }
+  p, li { color:#3e464e; }
+  a { color:var(--gold2); }
+  ul, ol { padding-left:22px; margin:10px 0 16px; }
+  li { margin:5px 0; }
+  table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+  th { background:var(--ink); color:var(--ivory); font-family:"Marcellus",serif; font-weight:400; text-align:left; padding:9px 11px; border:1px solid var(--ink); }
+  td { padding:9px 11px; border:1px solid var(--line); vertical-align:top; }
+  tr:nth-child(even) td { background:#faf8f2; }
+  blockquote { margin:18px 0; padding:12px 18px; border-left:3px solid var(--gold); background:#f7f0dc; color:#6a5a34; }
+  code { background:#f3eee2; padding:2px 5px; font-size:.92em; }
+  pre { background:var(--ink); color:var(--ivory); padding:16px; overflow:auto; }
+  pre code { background:none; color:inherit; padding:0; }
+  hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+  .meta { color:var(--sand); font-size:13px; margin-bottom:26px; }
+  .back { position:fixed; left:14px; bottom:14px; z-index:50; background:var(--ink); color:var(--gold); border:1px solid var(--gold2); border-radius:999px; padding:7px 13px; font-size:11px; letter-spacing:.1em; text-decoration:none; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+  .back:hover { background:#2a3440; }
+  footer { text-align:center; color:#8b9299; font-size:11px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line); }
+  @media print {
+    body { background:#fff; }
+    .topbar,.back { display:none; }
+    .sheet { margin:0; border:0; box-shadow:none; padding:0; max-width:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><span><b>DS CONSTRUCTION</b><small>Engagement workspace · Internal / Confidential</small></span><a href="/">← Workspace home</a></div>
+<article class="sheet">
+  <div class="eyebrow">Internal / Confidential</div>
+  <h1 id="ds-construction-workspace-deployment-access-handoff">DS Construction Workspace — Deployment &amp; Access Handoff</h1>
+<p><strong>Status (27 November 2026):</strong> the complete gated workspace is live on Cloudflare Pages and on the custom hostname <code>ds.gabochie.com</code>. The Pages password gate is active. DNS was completed in the Cloudflare dashboard; the Wrangler token still lacks DNS and Access write scopes.</p>
+<h2 id="live-addresses">Live addresses</h2>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>URL</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Onboarding landing page</td>
+<td><code>/</code></td>
+<td>Behind the password gate; first screen after login</td>
+</tr>
+<tr>
+<td>Gated workspace portal</td>
+<td><code>/workspace/</code></td>
+<td>Behind the password gate; opened from the landing page</td>
+</tr>
+<tr>
+<td>Custom domain</td>
+<td><code>https://ds.gabochie.com/</code></td>
+<td>Active; same gated workspace</td>
+</tr>
+<tr>
+<td>Login screen</td>
+<td><code>https://ds-gabochie.pages.dev/login/</code></td>
+<td>Live</td>
+</tr>
+<tr>
+<td>Client presentation</td>
+<td><code>/presentation/</code></td>
+<td>Live behind the gate</td>
+</tr>
+<tr>
+<td>Cash Sprint Board</td>
+<td><code>/tools/cash-sprint/</code></td>
+<td>Live behind the gate</td>
+</tr>
+</tbody>
+</table>
+<p>Use either the project URL or <code>https://ds.gabochie.com/</code>; both serve the same gated workspace. Do not circulate the retired legacy domain in client-facing material; Gabochie's client-facing reference remains <code>mkt.gabochie.com</code>.</p>
+<h2 id="branding-verification">Branding verification</h2>
+<p>All deployed HTML pages and print PDFs use the canonical identity: <strong>Gideon B. Abochie — Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com</strong>. The retired legacy marketing domain is not used as an active reference. <code>dscons-gh.com</code> appears only where it is DS's own domain or contact detail in DS-source material. <code>internal/build-site.py</code> enforces these replacements on every rebuild.</p>
+<h2 id="what-is-deployed">What is deployed</h2>
+<p>The generated deploy root is <code>site/</code>. It is built from <code>client/</code>, <code>internal/</code>, <code>assets/</code>, <code>internal/fonts/</code>, <code>dsconspdf/</code> and the gate files in <code>internal/gate/</code>. Everything under <code>site/</code> is disposable — rebuild it with:</p>
+<pre><code class="language-bash">python internal/build-site.py
+python internal/validate-site.py
+wrangler pages deploy site --project-name ds-gabochie --branch main --commit-dirty=true
+</code></pre>
+<p>After the onboarding page was added, <code>validate-site.py</code> reports 87 internal references across 30 pages with 0 broken links.</p>
+<p>Included in the deploy root:</p>
+<ul>
+<li>Public onboarding landing page: <code>site/index.html</code></li>
+<li>Gated workspace portal: <code>site/workspace/index.html</code></li>
+<li>14-slide client deck: <code>site/presentation/index.html</code></li>
+<li>Client documents and print PDFs: <code>site/documents/client/</code></li>
+<li>Internal strategy and working documents: <code>site/documents/internal/</code></li>
+<li>Phase 1 Cash Sprint Board: <code>site/tools/cash-sprint/index.html</code></li>
+<li>Original DS brief and source PDFs: <code>site/source/</code></li>
+<li>Shared fonts and images: <code>site/assets/</code></li>
+<li>Gate: <code>site/_worker.js</code>, <code>site/login/index.html</code>, <code>site/favicon.svg</code></li>
+</ul>
+<h2 id="how-the-gate-works">How the gate works</h2>
+<p><code>site/_worker.js</code> is a Cloudflare Pages advanced-mode Worker. It checks every request before static assets are served:</p>
+<ul>
+<li><code>/login</code> and <code>/login/</code> render the password screen.</li>
+<li><code>POST /login</code> compares the submitted password with the Pages secret <code>GATE_PASSWORD</code> using SHA-256 and a constant-time comparison.</li>
+<li>A successful login sets a 12-hour, HMAC-signed, <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Lax</code> cookie named <code>ds_gate</code> and opens the onboarding landing page at <code>/</code>.</li>
+<li>The landing page then has a single clear action: <strong>Open the workspace</strong> → <code>/workspace/</code>.</li>
+<li><code>/logout</code> clears the cookie and returns to <code>/login</code>.</li>
+<li>Every other path — <code>/</code>, <code>/workspace/</code>, HTML, PDFs, fonts, images, source files — redirects to <code>/login</code> unless the signed cookie is present.</li>
+<li><code>/.well-known/acme-challenge/*</code> is deliberately allowed through unauthenticated so Cloudflare can validate the custom-domain certificate. Keep this exception in place while Cloudflare manages the certificate.</li>
+<li><code>/favicon.svg</code> is public because it contains no workspace data.</li>
+</ul>
+<p>The password itself is <strong>not stored in the repository</strong>. It is held only as the Cloudflare Pages secret <code>GATE_PASSWORD</code>. To rotate it, run the interactive command below from the project root and enter the new value at the prompt:</p>
+<pre><code class="language-bash">wrangler pages secret put GATE_PASSWORD --project-name ds-gabochie
+</code></pre>
+<p>Rotating the secret immediately invalidates existing 12-hour sessions because their signatures no longer match; users simply reload and log in again with the new password.</p>
+<h2 id="custom-domain-dsgabochiecom-completed">Custom domain <code>ds.gabochie.com</code> — completed</h2>
+<p>The custom domain was attached to the Pages project and the DNS record was added in the Cloudflare dashboard:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Name</th>
+<th>Target</th>
+<th>Proxy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CNAME</code></td>
+<td><code>ds</code></td>
+<td><code>ds-gabochie.pages.dev</code></td>
+<td>Proxied (orange cloud)</td>
+</tr>
+</tbody>
+</table>
+<p><code>https://ds.gabochie.com/</code> now redirects to the login screen; entering the password opens the onboarding page at <code>/</code>. Certificate validation used <code>/.well-known/acme-challenge/*</code>, which the gate allows.</p>
+<p>The Wrangler token returned <code>403 auth.forbidden</code> for DNS writes, so the record had to be added in the dashboard or with a token that includes <code>Zone:DNS Edit</code> for <code>gabochie.com</code>.</p>
+<h2 id="optional-cloudflare-access-upgrade">Optional Cloudflare Access upgrade</h2>
+<p>The current password gate satisfies the "whole workspace is gated" requirement. If email/OTP access is preferred later, add Cloudflare Access <strong>after</strong> the custom domain is active — Cloudflare does not allow a custom domain to be added to a project that already has Access enabled on that hostname.</p>
+<p>Recommended Access settings:</p>
+<ul>
+<li>App type: <strong>Self-hosted</strong></li>
+<li>App name: <code>DS Construction Engagement Workspace</code></li>
+<li>Domain: <code>ds.gabochie.com</code></li>
+<li>Session duration: <code>8h</code></li>
+<li>Authentication method: <strong>Email one-time passcode</strong></li>
+<li>Allow policy emails:</li>
+<li><code>gabochie@gmail.com</code></li>
+<li><code>admin@gabochie.com</code></li>
+<li><code>gabochiemarketing@gmail.com</code></li>
+<li><code>info@dscons-gh.com</code></li>
+</ul>
+<p>Keep the Pages password gate in place unless a deliberate decision is made to remove it; two layers are acceptable for confidential strategy material. If Access is enabled, also decide whether <code>*.pages.dev</code> previews should stay password-gated, be put behind Access, or be redirected to the custom domain.</p>
+<h2 id="verification-checklist">Verification checklist</h2>
+<p>Before presenting, confirm:</p>
+<ul>
+<li>[ ] Unauthenticated <code>/</code> redirects to <code>/login</code>.</li>
+<li>[ ] Unauthenticated <code>/workspace/</code>, <code>/presentation/</code>, <code>/tools/cash-sprint/</code>, <code>/documents/...</code>, <code>/source/...</code> and <code>/assets/...</code> all redirect to <code>/login</code>.</li>
+<li>[ ] Wrong password returns to <code>/login?error=1</code>.</li>
+<li>[ ] Correct password opens the onboarding landing page at <code>/</code>.</li>
+<li>[ ] The landing page CTA opens <code>/workspace/</code>.</li>
+<li>[ ] All portal cards open after login with no 404s.</li>
+<li>[ ] The "Back to workspace" pill returns from every document to <code>/workspace/</code>.</li>
+<li>[ ] The 14-slide deck advances with arrow keys and prints cleanly.</li>
+<li>[ ] The Cash Sprint Board tabs work and data persists in browser local storage.</li>
+<li>[x] <code>ds.gabochie.com</code> redirects to the same login screen.</li>
+</ul>
+<h2 id="data-and-confidentiality-notes">Data and confidentiality notes</h2>
+<ul>
+<li>The Cash Sprint Board stores entries in the device browser's local storage. It does not sync and does not send DS customer data to any server.</li>
+<li>Internal documents are in the workspace by design; they should not be sent outside the authorised group.</li>
+<li>Source files from DS are preserved under <code>site/source/</code> and in the repository's <code>dsconspdf/</code> folder.</li>
+</ul>
+  <footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com · 27 November 2026</footer>
+</article>
+<a class="back" href="/">← Workspace</a>
+</body>
+</html>

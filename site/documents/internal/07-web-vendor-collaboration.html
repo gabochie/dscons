@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 — Working Modus Operandi: DS's New Website & Web Developer · DS Construction Workspace</title>
+<style>
+  @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family:"Playfair"; font-style:italic; src:url(/assets/fonts/PlayfairDisplay-Italic.ttf); }
+  @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
+  :root { --ink:#11161c; --paper:#faf8f2; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --line:#e5dfd1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eeeadf; color:#2b3138; font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.7; }
+  .topbar { background:var(--ink); color:var(--ivory); padding:14px 5vw; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .topbar a { color:var(--gold); text-decoration:none; font-size:12px; letter-spacing:.08em; }
+  .topbar b { font-family:"Playfair",serif; letter-spacing:.14em; font-size:14px; }
+  .topbar small { display:block; color:#8b9299; font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+  .sheet { max-width:960px; margin:32px auto 64px; background:#fff; border:1px solid var(--line); box-shadow:0 10px 40px rgba(17,22,28,.06); padding:clamp(28px,6vw,72px); }
+  .eyebrow { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold2); margin-bottom:12px; }
+  h1 { font-family:"Playfair",serif; font-size:clamp(28px,4vw,46px); line-height:1.12; margin:0 0 10px; color:var(--ink); }
+  h2 { font-family:"Marcellus",serif; font-size:25px; font-weight:400; margin:34px 0 10px; color:var(--ink); border-bottom:1px solid var(--line); padding-bottom:8px; }
+  h3 { font-family:"Marcellus",serif; font-size:19px; font-weight:400; margin:24px 0 8px; color:var(--ink); }
+  h4 { font-size:15px; margin:18px 0 6px; color:var(--ink); }
+  p, li { color:#3e464e; }
+  a { color:var(--gold2); }
+  ul, ol { padding-left:22px; margin:10px 0 16px; }
+  li { margin:5px 0; }
+  table { width:100%; border-collapse:collapse; margin:18px 0; font-size:14px; }
+  th { background:var(--ink); color:var(--ivory); font-family:"Marcellus",serif; font-weight:400; text-align:left; padding:9px 11px; border:1px solid var(--ink); }
+  td { padding:9px 11px; border:1px solid var(--line); vertical-align:top; }
+  tr:nth-child(even) td { background:#faf8f2; }
+  blockquote { margin:18px 0; padding:12px 18px; border-left:3px solid var(--gold); background:#f7f0dc; color:#6a5a34; }
+  code { background:#f3eee2; padding:2px 5px; font-size:.92em; }
+  pre { background:var(--ink); color:var(--ivory); padding:16px; overflow:auto; }
+  pre code { background:none; color:inherit; padding:0; }
+  hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+  .meta { color:var(--sand); font-size:13px; margin-bottom:26px; }
+  .back { position:fixed; left:14px; bottom:14px; z-index:50; background:var(--ink); color:var(--gold); border:1px solid var(--gold2); border-radius:999px; padding:7px 13px; font-size:11px; letter-spacing:.1em; text-decoration:none; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+  .back:hover { background:#2a3440; }
+  footer { text-align:center; color:#8b9299; font-size:11px; margin-top:40px; padding-top:18px; border-top:1px solid var(--line); }
+  @media print {
+    body { background:#fff; }
+    .topbar,.back { display:none; }
+    .sheet { margin:0; border:0; box-shadow:none; padding:0; max-width:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><span><b>DS CONSTRUCTION</b><small>Engagement workspace · Internal / Confidential</small></span><a href="/">← Workspace home</a></div>
+<article class="sheet">
+  <div class="eyebrow">Internal / Confidential</div>
+  <h1 id="07-working-modus-operandi-dss-new-website-web-developer">07 — Working Modus Operandi: DS's New Website &amp; Web Developer</h1>
+<p><strong>Situation (verified 6 Nov 2026):</strong> DS rebuilt its website — <strong>hand-coded static HTML (not WordPress)</strong> — and added/refreshed social pages (Facebook existing, new Instagram <code>@d.s_construction_l.t.d</code>, LinkedIn legacy page). An IT/web vendor built it. This document defines how the consultant engagement works <strong>alongside</strong> that vendor, protects the client's assets, and avoids scope collisions.</p>
+<hr />
+<h2 id="1-division-of-labour-raci">1. Division of labour (RACI)</h2>
+<table>
+<thead>
+<tr>
+<th>Workstream</th>
+<th>Consultant (Gideon)</th>
+<th>Web vendor</th>
+<th>DS staff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strategy, positioning, offer architecture</td>
+<td><strong>A/R</strong></td>
+<td>C</td>
+<td>Approve</td>
+</tr>
+<tr>
+<td>Technical site fixes (titles/meta/OG/speed/links/form backend)</td>
+<td>Brief + verify (A)</td>
+<td><strong>R</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>SEO landing pages &amp; content</td>
+<td>Write briefs + copy (<strong>R</strong>)</td>
+<td>Publish/technical (R)</td>
+<td>Approve</td>
+</tr>
+<tr>
+<td>Google Business Profile, reviews, testimonials</td>
+<td><strong>A/R</strong></td>
+<td>—</td>
+<td>Coordinate clients</td>
+</tr>
+<tr>
+<td>Social media editorial calendar &amp; scripts</td>
+<td><strong>A/R</strong></td>
+<td>— (optional posting)</td>
+<td>Nov generation can support</td>
+</tr>
+<tr>
+<td>Sales system / CRM / pipeline</td>
+<td><strong>A/R</strong></td>
+<td>—</td>
+<td>Daily operation (Sales Coordinator)</td>
+</tr>
+<tr>
+<td>Site hosting, domain, deployments</td>
+<td>Commissioner (A)</td>
+<td><strong>R</strong></td>
+<td>Pay &amp; own</td>
+</tr>
+<tr>
+<td>Analytics G4/pixel setup</td>
+<td>Brief (A)</td>
+<td>Install (R)</td>
+<td>Own the properties</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule:</strong> the consultant never rebuilds the site behind the vendor's back; all site changes go through briefs (or are done by the consultant only if the client explicitly prefers). This respects the existing investment and relationship, and avoids the classic "my guy vs your guy" friction in family firms.</p>
+<h2 id="2-ownership-access-checklist-kickoff-day-1-non-negotiable">2. Ownership &amp; access checklist (kickoff, Day 1 — non-negotiable)</h2>
+<p>Confirm <strong>who owns and controls</strong> (the #1 trap: vendors register assets under their own names):
+1. Domain dscons-gh.com — registrar account login
+2. Hosting account — provider + login
+3. WhatsApp number +233 50 182 5430 — whose SIM/phone? Register as <strong>WhatsApp Business</strong> under the company
+4. Facebook page — role check: manager rights belong on <strong>company</strong> profiles, not held personally by the vendor
+5. Instagram professional account — email/phone on file = company
+6. LinkedIn page — admin access
+7. Site source files (FTP/GitHub or otherwise) + any paid licences
+8. New brand accounts: GA4, Google Business Profile, Search Console — created under <strong>info@dscons-gh.com</strong> with DS owner + consultant as users</p>
+<p>Handover principle: <strong>the company owns every account; specialists are granted access roles.</strong> Get this in one line of the engagement letter.</p>
+<h2 id="3-immediate-technical-correction-brief-for-the-web-vendor-week-1">3. Immediate technical correction brief (for the web vendor, Week 1)</h2>
+<p>Priority order:
+1. <strong>Test the quote/contact form end-to-end today</strong> — static sites frequently have dead forms; if so, wire a working backend (Formspree/Netlify-style service or WhatsApp fallback CTA) <em>before</em> any promo traffic arrives
+2. Install GA4 + Meta Pixel (consultant provides IDs)
+3. Per-page titles &amp; meta descriptions (consultant supplies copy); Open Graph tags for WhatsApp/IG link previews
+4. Remove the public <code>/webmail</code> footer link; fix Privacy/Terms dead links; fix the wrong tel: hyperlink (+233 24 436 0846 → tel:+233244360846); restore product dropdown
+5. Restore client logos (Ashesi, UG, Toyota Ghana, GNAT, GEA) to homepage; add testimonials as they're collected
+6. Add favicon, robots.txt, sitemap.xml
+7. Later (Phase 2): convert the 8 product cards into real product pages (consultant writes the content)</p>
+<h2 id="4-how-this-reshapes-the-proposal-already-updated-in-client01">4. How this reshapes the proposal (already updated in <code>client/01</code>)</h2>
+<ul>
+<li>Reframe: <strong>the client has already made the right first move</strong> — credit it explicitly (respectful to family + vendor, positions consultant as accelerator, not critic)</li>
+<li>Phase 1 shifts from "website emergency refresh" to "site activation &amp; technical correction" (brief-based via the vendor)</li>
+<li>The <strong>sales system</strong> angle becomes even more central: a live WhatsApp line + quote CTAs with <em>no</em> intake, log, SLA or follow-up = the highest-value gap in the whole engagement</li>
+<li>New §8 item: collaborative engagement with the existing web developer</li>
+</ul>
+<h2 id="5-vendor-management-hygiene-for-ds-advise-them">5. Vendor-management hygiene for DS (advise them)</h2>
+<ul>
+<li>New WhatsApp number should replace borrowing lines for lead capture; publish it uniformly</li>
+<li>Agree a small <strong>retainer for the web vendor</strong> for 90 days of fixes (they know the codebase) — cheaper than parallel maintenance</li>
+<li>All future changes to the site go through a simple change-request log (even a WhatsApp group note) so nothing breaks silently</li>
+</ul>
+  <footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com · 27 November 2026</footer>
+</article>
+<a class="back" href="/">← Workspace</a>
+</body>
+</html>

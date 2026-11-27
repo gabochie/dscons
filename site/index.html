@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>DS Construction × Gabochie — Private Engagement</title>
+<style>
+  @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family:"Playfair"; font-style:italic; src:url(/assets/fonts/PlayfairDisplay-Italic.ttf); }
+  @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
+
+  :root {
+    --ink:#0d1218; --ink2:#141d27; --paper:#faf8f2; --ivory:#f4efe2;
+    --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --muted:#8b9299;
+    --line:#e5dfd1; --white:#fff; --danger:#b4543f;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.7;
+    color:#313941; background:var(--paper); -webkit-font-smoothing:antialiased;
+  }
+  a { color:inherit; }
+  .wrap { width:min(1120px,100% - 48px); margin:0 auto; }
+  .eyebrow { font-size:10px; letter-spacing:.32em; text-transform:uppercase; color:var(--gold2); }
+
+  .topbar {
+    background:var(--ink); color:var(--ivory); padding:18px 0;
+    border-bottom:1px solid #202a35;
+  }
+  .topbar .wrap { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+  .lockup { display:flex; align-items:center; gap:12px; }
+  .mark {
+    width:38px; height:38px; border:1px solid var(--gold); color:var(--gold);
+    display:flex; align-items:center; justify-content:center; font:700 14px/1 Georgia,serif;
+    transform:skew(-8deg);
+  }
+  .lockup b { font-family:"Playfair",serif; font-size:15px; letter-spacing:.14em; display:block; }
+  .lockup small { display:block; font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); }
+  .topbar .meta { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#9aa3ac; }
+  .topbar .meta span { color:var(--gold); margin-right:8px; }
+
+  .hero {
+    background:var(--ink); color:var(--ivory); position:relative; overflow:hidden;
+    padding:clamp(54px,8vw,104px) 0 clamp(60px,9vw,112px);
+    background-image:radial-gradient(circle at 78% 8%, rgba(220,166,44,.14), transparent 42%),
+      linear-gradient(145deg,#080c11 0%,#151f2a 56%,#0a0e13 100%);
+  }
+  .hero::after {
+    content:""; position:absolute; right:-120px; bottom:-180px; width:520px; height:520px;
+    border:1px solid rgba(220,166,44,.12); border-radius:50%;
+  }
+  .hero-grid { display:grid; grid-template-columns:1.25fr .75fr; gap:clamp(30px,6vw,76px); align-items:center; position:relative; z-index:1; }
+  .hero .eyebrow { color:var(--gold); }
+  h1 {
+    font-family:"Playfair",serif; font-weight:400;
+    font-size:clamp(38px,6vw,70px); line-height:1.04; letter-spacing:-.02em;
+    margin:18px 0 22px; max-width:14ch;
+  }
+  h1 em { font-style:italic; color:var(--gold); }
+  .lede { font-size:clamp(17px,2vw,20px); line-height:1.65; color:#d9d2c4; max-width:58ch; }
+  .quiet { color:#9aa3ac; font-size:14px; max-width:54ch; margin-top:14px; }
+  .cta-row { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-top:34px; }
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    background:var(--gold); color:var(--ink); border:1px solid var(--gold);
+    padding:14px 22px; font:700 12px/1 inherit; letter-spacing:.12em; text-transform:uppercase;
+    text-decoration:none; cursor:pointer; transition:transform .15s ease,filter .15s ease;
+  }
+  .btn:hover { filter:brightness(1.08); transform:translateY(-1px); }
+  .btn.ghost { background:transparent; color:var(--ivory); border-color:#46515d; }
+  .btn.ghost:hover { border-color:var(--gold); color:var(--gold); }
+  .hero-note { margin-top:22px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#7f8891; }
+
+  .briefcard {
+    background:rgba(255,255,255,.04); border:1px solid #2c3642; padding:28px;
+    box-shadow:0 24px 70px rgba(0,0,0,.28);
+  }
+  .briefcard .num { font-family:"Marcellus",serif; color:var(--gold); font-size:34px; line-height:1; }
+  .briefcard h2 { font-family:"Marcellus",serif; font-size:20px; font-weight:400; margin:12px 0 12px; color:var(--ivory); }
+  .briefcard p { color:#b9c0c7; font-size:14px; }
+  .briefcard .rule { height:1px; background:#2c3642; margin:20px 0; }
+  .briefcard ul { list-style:none; font-size:13px; color:#c9c2b4; }
+  .briefcard li { padding:8px 0; border-bottom:1px solid #242e38; }
+  .briefcard li:last-child { border-bottom:0; }
+  .briefcard li::before { content:"—"; color:var(--gold); margin-right:10px; }
+
+  .strip { background:var(--gold); color:var(--ink); }
+  .strip .wrap { display:flex; gap:14px 36px; flex-wrap:wrap; justify-content:space-between; padding:14px 0; font-size:10px; letter-spacing:.2em; text-transform:uppercase; font-weight:700; }
+
+  section.block { padding:clamp(58px,8vw,96px) 0; }
+  section.alt { background:#f2eee4; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .section-head { max-width:720px; margin-bottom:38px; }
+  .section-head h2 { font-family:"Playfair",serif; font-size:clamp(30px,4vw,46px); line-height:1.12; font-weight:400; color:var(--ink); margin:14px 0 14px; }
+  .section-head p { color:var(--sand); font-size:17px; }
+
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .step { background:var(--white); border:1px solid var(--line); padding:26px; }
+  .step .idx { font-family:"Marcellus",serif; color:var(--gold2); font-size:13px; letter-spacing:.14em; }
+  .step h3 { font-family:"Marcellus",serif; font-weight:400; font-size:21px; color:var(--ink); margin:12px 0 10px; }
+  .step p { color:var(--sand); font-size:14px; }
+
+  .inside { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .inside article { background:var(--white); padding:30px; }
+  .inside .tag { font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold2); }
+  .inside h3 { font-family:"Marcellus",serif; font-weight:400; font-size:22px; color:var(--ink); margin:10px 0 10px; }
+  .inside p { color:var(--sand); font-size:14px; }
+
+  .trust { display:grid; grid-template-columns:repeat(3,1fr); gap:34px; }
+  .trust article { border-top:2px solid var(--gold); padding-top:18px; }
+  .trust h3 { font-family:"Marcellus",serif; font-weight:400; font-size:20px; color:var(--ink); margin-bottom:8px; }
+  .trust p { color:var(--sand); font-size:14px; }
+
+  .access { background:var(--ink); color:var(--ivory); }
+  .access-grid { display:grid; grid-template-columns:1fr .8fr; gap:clamp(30px,6vw,72px); align-items:center; }
+  .access h2 { font-family:"Playfair",serif; font-weight:400; font-size:clamp(32px,4.5vw,52px); line-height:1.1; margin:14px 0 16px; }
+  .access p { color:#b9c0c7; max-width:56ch; }
+  .access .eyebrow { color:var(--gold); }
+  .login-card { background:rgba(255,255,255,.04); border:1px solid #2c3642; padding:28px; }
+  .login-card label { display:block; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
+  .login-card input {
+    width:100%; padding:14px; border:1px solid #46515d; background:#0a0e13; color:var(--ivory);
+    font:15px/1.4 inherit; outline:none;
+  }
+  .login-card input:focus { border-color:var(--gold); }
+  .login-card .btn { width:100%; margin-top:14px; }
+  .login-card .hint { font-size:11px; color:#7f8891; margin-top:14px; text-align:center; }
+  .login-card .error { margin-top:14px; padding:10px 12px; border-left:3px solid var(--danger); background:rgba(180,84,63,.12); color:#e7b3a4; font-size:13px; }
+
+  footer { background:#080c11; color:#7f8891; padding:28px 0; font-size:11px; letter-spacing:.08em; }
+  footer .wrap { display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+  footer b { color:#cfc8b8; font-family:"Playfair",serif; letter-spacing:.14em; }
+
+  @media (max-width:860px) {
+    .hero-grid,.access-grid { grid-template-columns:1fr; }
+    .steps,.trust { grid-template-columns:1fr; }
+    .inside { grid-template-columns:1fr; }
+    .briefcard { max-width:560px; }
+  }
+  @media print {
+    .topbar,.cta-row,.btn,.login-card { display:none !important; }
+    body { background:#fff; }
+    .hero,.access { background:#fff !important; color:#111 !important; }
+    .hero::after { display:none; }
+    h1,.hero h1,.access h2,.section-head h2 { color:#111 !important; }
+    .lede,.quiet,.access p,.briefcard p,.briefcard li { color:#333 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="lockup">
+      <div class="mark">DS</div>
+      <div><b>DS CONSTRUCTION</b><small>Private engagement · Gabochie</small></div>
+    </div>
+    <div class="meta"><span>●</span>Prepared for DS leadership · 27 November 2026</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">DS Construction Limited × Gabochie</div>
+      <h1>Your next 90 days, <em>arranged clearly.</em></h1>
+      <p class="lede">For Mr Daniel Sogbodjor and the DS Management Team — a quiet place to see the findings, choose the way forward, and start turning 26 years of glass and steel work into booked site visits and healthier cash flow.</p>
+      <p class="quiet">No ad spend. No audience tracking. No pressure to publish anything before you are ready.</p>
+      <div class="cta-row">
+        <a class="btn" href="#access">Enter the private workspace →</a>
+        <a class="btn ghost" href="#inside">See what is inside</a>
+      </div>
+      <div class="hero-note">Password protected · 12-hour access · For DS and Gabochie only</div>
+    </div>
+    <aside class="briefcard">
+      <div class="num">26</div>
+      <h2>Years of work.<br>One clear next move.</h2>
+      <p>DS does not have a talent problem. Too much of the proof sits in folders, photographs and memory — instead of in front of the people who are ready to build.</p>
+      <div class="rule"></div>
+      <ul>
+        <li>See the case in 14 slides</li>
+        <li>Choose from three clear doors</li>
+        <li>Start the sprint with five numbers</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <span>Private by design</span><span>Respectful of the DS legacy</span><span>Organic · owned · referral-led</span><span>No paid ads · no tracking pixels</span>
+  </div>
+</div>
+
+<section class="block" id="first">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">The first ten minutes</div>
+      <h2>Nothing to learn.<br>Just three calm steps.</h2>
+      <p>This is not a software rollout. Open it, look at it, and decide whether it feels right for DS.</p>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <div class="idx">01 · WATCH</div>
+        <h3>The meeting deck</h3>
+        <p> fourteen slides, twelve to fifteen minutes. Findings, the urgent problem, the three doors, the cost and the clock. Use the arrow keys; Print saves a copy.</p>
+      </article>
+      <article class="step">
+        <div class="idx">02 · CHOOSE</div>
+        <h3>The plain-language guide</h3>
+        <p>A one-page companion with no jargon. Tick the door that feels right before the discussion — free proof, private help, or the full visibility system.</p>
+      </article>
+      <article class="step">
+        <div class="idx">03 · START</div>
+        <h3>The Cash Sprint Board</h3>
+        <p>Five simple numbers: money owed, quotes out, deposits, milestones and next site visits. It saves on this device only; nothing is sent to a server.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block alt" id="inside">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Inside the workspace</div>
+      <h2>Everything in one<br>respectable place.</h2>
+      <p>No scattered email threads. No folders called “final final”. The meeting material, the working thinking and the live tool sit together, in order.</p>
+    </div>
+    <div class="inside">
+      <article>
+        <div class="tag">Start here</div>
+        <h3>The presentation</h3>
+        <p>The full client deck, ready to present or print. It follows the argument from what was found to the decision required today.</p>
+      </article>
+      <article>
+        <div class="tag">For DS · show or send</div>
+        <h3>Client documents</h3>
+        <p>The simple decision guide, the offer, the free proof sample, the 30-day checklist and the signature-stage agreement.</p>
+      </article>
+      <article>
+        <div class="tag">Confidential</div>
+        <h3>Working strategy</h3>
+        <p>The candid diagnosis, the sprint rules, the pricing logic and the site-intelligence notes — kept back for DS leadership and Gabochie.</p>
+      </article>
+      <article>
+        <div class="tag">Live tool</div>
+        <h3>Cash Sprint Board</h3>
+        <p>A practical board for debtors, milestone billing, open quotes and deposits. Built for the next 90 days, not for a software project.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">How we hold your trust</div>
+      <h2>Quiet, careful<br>by default.</h2>
+      <p>DS has every reason to be cautious about who sees its numbers and its name. This workspace was built with that caution in mind.</p>
+    </div>
+    <div class="trust">
+      <article>
+        <h3>Password first</h3>
+        <p>The workspace opens only with the shared password. Documents, PDFs, fonts and source files all sit behind it.</p>
+      </article>
+      <article>
+        <h3>Your entries stay with you</h3>
+        <p>The sprint board saves in the browser on the device used. It does not sync, and it does not send customer data to any server.</p>
+      </article>
+      <article>
+        <h3>No ads, no audience lists</h3>
+        <p>Every recommendation stays organic, owned and referral-led. No paid ads, no pixels and no uploads of DS customer information.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block access" id="access">
+  <div class="wrap access-grid">
+    <div>
+      <div class="eyebrow">You are already inside</div>
+      <h2>Everything is ready<br>for DS.</h2>
+      <p>The presentation, the documents and the Cash Sprint Board are arranged in the workspace portal. Start with the deck, or go straight to the five-number sprint board.</p>
+      <p style="margin-top:14px;font-size:13px;color:#7f8891">This page is private. It opens only after the workspace password has been accepted.</p>
+    </div>
+    <div class="login-card">
+      <div class="eyebrow" style="color:var(--gold)">Next step</div>
+      <h3 style="font-family:'Marcellus',serif;font-weight:400;font-size:22px;margin:12px 0 8px">The workspace portal</h3>
+      <p style="color:#b9c0c7;font-size:14px">One clear screen with the meeting deck, client documents, internal strategy, live tool and original source material.</p>
+      <a class="btn" href="/workspace/" style="display:flex;width:100%;margin-top:20px">Open the workspace →</a>
+      <div class="hint">Private · For DS Construction and Gabochie only</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><b>DS CONSTRUCTION</b> · Private engagement workspace</span>
+    <span>Prepared by Gideon B. Abochie · Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com</span>
+  </div>
+</footer>
+
+</body>
+</html>
