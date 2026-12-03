@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>User management — DS Construction</title>
+<style>
+  @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
+  @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
+  :root { --ink:#0d1218; --panel:#121922; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a;
+          --sand:#a8a094; --muted:#6d7680; --line:#2b3541; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:"Segoe UI",Arial,sans-serif; color:var(--ivory); background:var(--ink);
+    background-image:radial-gradient(circle at 82% -10%, rgba(220,166,44,.10), transparent 45%),
+                     linear-gradient(160deg,#080c11,#111923 55%,#0a0e13);
+    min-height:100vh;
+  }
+  .top {
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    padding:18px 5vw; border-bottom:1px solid var(--line); background:rgba(8,12,17,.7);
+    backdrop-filter:blur(6px); position:sticky; top:0; z-index:10;
+  }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .mark { width:42px; height:42px; border:1px solid var(--gold); color:var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font:700 15px/1 Georgia,serif; transform:skew(-8deg); background:rgba(13,18,24,.55); }
+  .brand b { font-family:"Marcellus",serif; letter-spacing:.16em; font-size:15px; font-weight:400; }
+  .brand small { display:block; color:var(--muted); font-size:9px; letter-spacing:.24em; text-transform:uppercase; margin-top:2px; }
+  .who { display:flex; align-items:center; gap:14px; font-size:13px; color:var(--sand); }
+  .who a { color:var(--muted); text-decoration:none; font-size:12px; }
+  .who a:hover { color:var(--gold); }
+  main { max-width:960px; margin:0 auto; padding:40px 5vw 80px; }
+  h1 { font:400 clamp(24px,3.5vw,34px)/1.15 "Playfair",serif; margin-bottom:6px; }
+  .sub { color:var(--sand); font-size:14px; margin-bottom:30px; }
+  .panel { background:var(--panel); border:1px solid var(--line); padding:22px; margin-bottom:24px; }
+  .panel h2 { font:400 17px/1.2 "Marcellus",serif; margin-bottom:16px; letter-spacing:.03em; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+       color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--line); font-weight:600; }
+  td { padding:11px 10px; border-bottom:1px solid rgba(43,53,65,.6); vertical-align:middle; }
+  tr:last-child td { border-bottom:0; }
+  .tag { font-size:10px; letter-spacing:.1em; text-transform:uppercase; padding:3px 8px;
+    border:1px solid var(--line); border-radius:999px; color:var(--sand); white-space:nowrap; }
+  .tag.super_admin { border-color:var(--gold); color:var(--gold); }
+  .tag.staff_admin { border-color:#5b7fa6; color:#8fb4dd; }
+  .tag.disabled { border-color:#8a4b3f; color:#e8846b; }
+  .tag.ok { border-color:#3f7a52; color:#7fc99a; }
+  select, input {
+    background:#0a0e13; border:1px solid var(--line); color:var(--ivory);
+    padding:8px 10px; font-size:13px; font-family:inherit;
+  }
+  select:focus, input:focus { outline:none; border-color:var(--gold2); }
+  button {
+    background:transparent; border:1px solid var(--line); color:var(--sand);
+    padding:7px 12px; font-size:11.5px; letter-spacing:.05em; cursor:pointer; font-family:inherit;
+    transition:.15s; white-space:nowrap;
+  }
+  button:hover { border-color:var(--gold2); color:var(--gold); }
+  button.primary { background:var(--gold); border-color:var(--gold); color:#14100a; font-weight:700; }
+  button.primary:hover { background:var(--gold2); color:#14100a; }
+  .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+  .form-grid label { display:block; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:6px; }
+  .form-grid input, .form-grid select { width:100%; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .msg { margin-top:14px; font-size:13.5px; padding:12px 16px; border:1px solid var(--line); display:none; }
+  .msg.err { display:block; border-color:#8a4b3f; color:#e8846b; background:rgba(138,75,63,.1); }
+  .msg.ok { display:block; border-color:#3f7a52; color:#7fc99a; background:rgba(63,122,82,.1); }
+  .msg .pw { font-family:Consolas,monospace; color:var(--gold); word-break:break-all; }
+  .back { display:inline-block; margin-bottom:22px; color:var(--gold2); font-size:13px; text-decoration:none; }
+  .back:hover { color:var(--gold); }
+  .muted { color:var(--muted); font-size:12px; }
+  @media print { .top, .back, button { display:none; } body { background:#fff; color:#000; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <div class="mark">DS</div>
+    <div><b>DS CONSTRUCTION</b><small>User management · super admin</small></div>
+  </div>
+  <div class="who">
+    <span id="uname">…</span>
+    <a href="/dashboard/">Dashboard</a>
+    <a href="/logout">Sign out</a>
+  </div>
+</div>
+
+<main>
+  <a class="back" href="/dashboard/">← Back to dashboard</a>
+  <h1>User management</h1>
+  <div class="sub">Create accounts for staff and users, change roles, disable access or reset passwords.
+    Roles are enforced on every request by the worker — hiding a link is not access control.</div>
+
+  <div class="panel">
+    <h2>Accounts</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="rows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="msg" id="listMsg"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Create account</h2>
+    <div class="form-grid">
+      <div><label for="c-name">Display name</label><input id="c-name" type="text" autocomplete="off"></div>
+      <div><label for="c-email">Email</label><input id="c-email" type="email" autocomplete="off"></div>
+      <div><label for="c-role">Role</label>
+        <select id="c-role">
+          <option value="user">User — presentation + client docs</option>
+          <option value="staff_admin">Staff admin — + strategy, tools</option>
+          <option value="super_admin">Super admin — + user management</option>
+        </select>
+      </div>
+      <div><label for="c-pw">Password (blank = generate)</label><input id="c-pw" type="text" autocomplete="off" placeholder="auto-generate"></div>
+    </div>
+    <div style="margin-top:16px"><button class="primary" id="createBtn">Create account</button></div>
+    <div class="msg" id="createMsg"></div>
+  </div>
+</main>
+
+<script>
+  var USER = /*DS_USER*/null;
+  var RANK = { user:1, staff_admin:2, super_admin:3 };
+  var ROLE_LABEL = { user:"User", staff_admin:"Staff admin", super_admin:"Super admin" };
+
+  function show(el, text, ok) {
+    el.className = "msg " + (ok ? "ok" : "err");
+    el.innerHTML = text;
+  }
+  function hide(el) { el.className = "msg"; el.innerHTML = ""; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  function api(path, opts) {
+    return fetch(path, Object.assign({ credentials:"same-origin", headers:{ "Content-Type":"application/json" } }, opts || {}))
+      .then(function (r) { return r.json().then(function (j) { return { ok:r.ok, j:j }; }); });
+  }
+
+  function load() {
+    api("/api/users").then(function (x) {
+      if (!x.ok) {
+        show(document.getElementById("listMsg"), esc(x.j.error || "Failed to load accounts."), false);
+        return;
+      }
+      var me = USER || {};
+      var html = x.j.users.map(function (u) {
+        var isMe = u.id === me.id;
+        var roleTag = '<span class="tag ' + esc(u.role) + '">' + esc(ROLE_LABEL[u.role] || u.role) + "</span>";
+        var statusTag = u.status === "active"
+          ? '<span class="tag ok">Active</span>'
+          : '<span class="tag disabled">Disabled</span>';
+        var roleSel = '<select data-id="' + u.id + '" data-f="role">' +
+          ["user","staff_admin","super_admin"].map(function (r) {
+            return '<option value="' + r + '"' + (u.role === r ? " selected" : "") + ">" + ROLE_LABEL[r] + "</option>";
+          }).join("") + "</select>";
+        var acts = '<div class="actions">' +
+          '<button data-act="update" data-id="' + u.id + '">Save</button>' +
+          (u.status === "active"
+            ? '<button data-act="disable" data-id="' + u.id + '">Disable</button>'
+            : '<button data-act="enable" data-id="' + u.id + '">Enable</button>') +
+          '<button data-act="reset" data-id="' + u.id + '">Reset password</button>' +
+          "</div>";
+        return "<tr>" +
+          "<td>" + esc(u.display_name) + (isMe ? ' <span class="muted">(you)</span>' : "") + "</td>" +
+          "<td>" + esc(u.email) + "</td>" +
+          "<td>" + roleSel + "</td>" +
+          "<td>" + statusTag + "</td>" +
+          '<td class="muted">' + esc(u.last_login_at || "never") + "</td>" +
+          "<td>" + (isMe ? '<span class="muted">—</span>' : acts) + "</td>" +
+          "</tr>";
+      }).join("");
+      document.getElementById("rows").innerHTML = html || '<tr><td colspan="6" class="muted">No accounts yet.</td></tr>';
+    }).catch(function () {
+      show(document.getElementById("listMsg"), "Network error — try again.", false);
+    });
+  }
+
+  document.getElementById("rows").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var id = Number(btn.getAttribute("data-id"));
+    var act = btn.getAttribute("data-act");
+    var msg = document.getElementById("listMsg");
+    hide(msg);
+
+    if (act === "update") {
+      var sel = document.querySelector('select[data-id="' + id + '"]');
+      api("/api/users", { method:"POST", body: JSON.stringify({ action:"update", id:id, role:sel.value }) })
+        .then(function (x) { show(msg, x.ok ? "Role updated." : esc(x.j.error || "Failed."), x.ok); if (x.ok) load(); });
+    } else if (act === "disable" || act === "enable") {
+      if (act === "disable" && !confirm("Disable this account? They will be signed out immediately.")) return;
+      api("/api/users", { method:"POST", body: JSON.stringify({ action:"update", id:id, status: act === "disable" ? "disabled" : "active" }) })
+        .then(function (x) { show(msg, x.ok ? (act === "disable" ? "Account disabled." : "Account enabled.") : esc(x.j.error || "Failed."), x.ok); if (x.ok) load(); });
+    } else if (act === "reset") {
+      if (!confirm("Reset this account's password? They will be signed out and must use the new password.")) return;
+      api("/api/users", { method:"POST", body: JSON.stringify({ action:"reset", id:id }) })
+        .then(function (x) {
+          if (!x.ok) { show(msg, esc(x.j.error || "Failed."), false); return; }
+          show(msg, 'New password (share it once, they must change it at next login): <span class="pw">' + esc(x.j.password) + "</span>", true);
+        });
+    }
+  });
+
+  document.getElementById("createBtn").addEventListener("click", function () {
+    var msg = document.getElementById("createMsg");
+    hide(msg);
+    var body = {
+      action: "create",
+      display_name: document.getElementById("c-name").value.trim(),
+      email: document.getElementById("c-email").value.trim(),
+      role: document.getElementById("c-role").value,
+      password: document.getElementById("c-pw").value.trim()
+    };
+    api("/api/users", { method:"POST", body: JSON.stringify(body) }).then(function (x) {
+      if (!x.ok) { show(msg, esc(x.j.error || "Failed to create account."), false); return; }
+      if (x.j.password) {
+        show(msg, 'Account created. Temporary password — share it once: <span class="pw">' + esc(x.j.password) + "</span>", true);
+      } else {
+        show(msg, "Account created with the password you set.", true);
+      }
+      document.getElementById("c-name").value = "";
+      document.getElementById("c-email").value = "";
+      document.getElementById("c-pw").value = "";
+      load();
+    }).catch(function () { show(msg, "Network error — try again.", false); });
+  });
+
+  if (USER) document.getElementById("uname").textContent = USER.name || USER.email;
+  load();
+</script>
+</body>
+</html>

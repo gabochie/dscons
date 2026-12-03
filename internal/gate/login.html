@@ -130,18 +130,21 @@
   <p>The presentation, proposals, strategy documents and the Cash Sprint Board are held here for DS Construction and Gabochie only.</p>
   <div class="card">
     <form method="post" action="/login">
-      <label for="password">Workspace password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" autofocus required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" autofocus required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
       <button type="submit">Enter workspace</button>
     </form>
-    <div class="error" id="err" hidden>That password was not recognised. Try again.</div>
+    <div class="error" id="err" hidden>That email and password combination was not recognised. Try again.</div>
+    <div class="error" id="err2" hidden>Too many failed attempts. Try again in 15 minutes.</div>
   </div>
   <div class="foot">Access expires after 12 hours · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com</div>
 </div>
 <script>
-  if (new URLSearchParams(location.search).get("error") === "1") {
-    document.getElementById("err").hidden = false;
-  }
+  var q = new URLSearchParams(location.search).get("error");
+  if (q === "1") document.getElementById("err").hidden = false;
+  if (q === "2") document.getElementById("err2").hidden = false;
 </script>
 <script>
   (function () {

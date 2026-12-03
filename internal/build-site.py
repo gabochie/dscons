@@ -158,6 +158,8 @@ def reset() -> None:
         SITE / "source/dsconspdf",
         SITE / "workspace",
         SITE / "login",
+        SITE / "dashboard",
+        SITE / "admin/users",
     ]:
         p.mkdir(parents=True, exist_ok=True)
     log("created clean site/ tree")
@@ -278,8 +280,10 @@ def gate() -> None:
     gate_src = ROOT / "internal/gate"
     shutil.copy2(gate_src / "_worker.js", SITE / "_worker.js")
     shutil.copy2(gate_src / "login.html", SITE / "login/index.html")
+    shutil.copy2(gate_src / "dashboard.html", SITE / "dashboard/index.html")
+    shutil.copy2(gate_src / "admin-users.html", SITE / "admin/users/index.html")
     shutil.copy2(gate_src / "favicon.svg", SITE / "favicon.svg")
-    log("access gate -> _worker.js + login/index.html + favicon.svg")
+    log("access gate -> _worker.js + login/dashboard/admin pages + favicon.svg")
 
 
 def landing() -> None:

@@ -1,17 +1,48 @@
 /**
- * DS Construction engagement workspace — access gate (Pages advanced mode).
+ * DS Construction engagement workspace — access gate + role-based auth
+ * (Cloudflare Pages advanced mode).
  *
- * The password lives only in the Pages secret GATE_PASSWORD; it is never
- * written into source or committed to git. A successful login issues a
- * 12-hour HMAC-signed, HttpOnly, Secure cookie.
+ * Phase 1 of the super-admin dashboard:
+ *   - Per-user accounts in D1 (binding: env.dscons_db), PBKDF2-SHA256 hashes.
+ *   - Sessions: 256-bit random token, stored SHA-256-hashed, HttpOnly cookie.
+ *   - Roles enforced server-side: super_admin > staff_admin > user.
+ *   - Login throttling: 5 failed attempts / email+IP / 15 minutes.
+ *
+ * Recovery paths (both pre-date per-user accounts and are owner-only):
+ *   1. The GATE_PASSWORD Pages secret still logs in as the shared-login
+ *      super-admin user, so the owner can never be locked out.
+ *   2. An old ds_gate HMAC cookie (issued before this deploy) is still
+ *      accepted as super_admin until it expires (<= 12h).
+ * Remove GATE_PASSWORD from the Pages secrets to retire path 1.
  */
 
 const enc = new TextEncoder();
-const COOKIE = "ds_gate";
+const COOKIE = "ds_gate"; // legacy shared-password session
+const SESS_COOKIE = "ds_sess"; // per-user D1 session
 const WINDOW_SECONDS = 12 * 60 * 60;
+const PBKDF2_ITERATIONS = 100000;
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MINUTES = 15;
+const SHARED_EMAIL = "shared-secret@ds.local";
+const ROLES = ["user", "staff_admin", "super_admin"];
+const RANK = { user: 1, staff_admin: 2, super_admin: 3 };
+
+/* ---------------------------------------------------------------- helpers */
 
 function hex(buffer) {
   return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function hexToBytes(h) {
+  const out = new Uint8Array(h.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = parseInt(h.substr(i * 2, 2), 16);
+  return out;
+}
+
+function randomHex(bytes) {
+  const b = new Uint8Array(bytes);
+  crypto.getRandomValues(b);
+  return hex(b);
 }
 
 async function sha256(value) {
@@ -36,10 +67,32 @@ function equal(a, b) {
   return diff === 0;
 }
 
+async function hashPassword(password, saltHex) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, [
+    "deriveBits",
+  ]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: hexToBytes(saltHex), iterations: PBKDF2_ITERATIONS },
+    key,
+    256,
+  );
+  return hex(bits);
+}
+
+function generatePassword() {
+  const words = [
+    "amber", "cobalt", "harbor", "lantern", "meadow", "quartz",
+    "summit", "timber", "vellum", "zephyr", "granite", "indigo",
+  ];
+  const rnd = () => crypto.getRandomValues(new Uint32Array(1))[0];
+  return `${words[rnd() % words.length]}-${words[rnd() % words.length]}-${1000 + (rnd() % 9000)}-DS`;
+}
+
 function readCookie(request, name) {
   const header = request.headers.get("cookie") || "";
   for (const part of header.split(";")) {
-    const [key, ...rest] = part.trim().split("=");
+    const [key, ...rest] = part.trim().split("="),
+      _ = key;
     if (key === name) return decodeURIComponent(rest.join("="));
   }
   return null;
@@ -51,6 +104,48 @@ function redirect(location, headers = {}) {
     headers: { Location: location, "Cache-Control": "no-store", ...headers },
   });
 }
+
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+async function readJson(request) {
+  try {
+    return await request.json();
+  } catch (_) {
+    return {};
+  }
+}
+
+function denyPage() {
+  return new Response(
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not available to your account</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:#0d1218; color:#f4efe2; font:15px/1.6 "Segoe UI",Arial,sans-serif; }
+  .box { max-width:420px; padding:36px; border:1px solid #2b3541; background:rgba(13,18,24,.8); text-align:center; }
+  .mark { width:46px; height:46px; margin:0 auto 18px; border:1px solid #dca62c; color:#dca62c;
+          display:flex; align-items:center; justify-content:center; font:700 16px/1 Georgia,serif;
+          transform:skew(-8deg); background:rgba(13,18,24,.55); }
+  h1 { font:400 24px/1.2 Georgia,serif; margin:0 0 10px; }
+  p { color:#a8a094; font-size:14px; }
+  a { display:inline-block; margin-top:18px; color:#dca62c; font-size:13px; letter-spacing:.06em; }
+</style></head><body><div class="box">
+<div class="mark">DS</div>
+<h1>Not available to your account</h1>
+<p>This section needs a different role. Ask the workspace super admin if you need access.</p>
+<a href="/dashboard/">← Back to dashboard</a>
+</div></body></html>`,
+    { status: 403, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
+  );
+}
+
+/* ------------------------------------------------------------ legacy gate */
 
 async function issueToken(secret) {
   const expires = Math.floor(Date.now() / 1000) + WINDOW_SECONDS;
@@ -67,76 +162,426 @@ async function validToken(secret, token) {
   return equal(signature, expected);
 }
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const path = url.pathname;
-    const secret = (env.GATE_PASSWORD || "").trim();
+/* --------------------------------------------------------------- sessions */
 
-    // Certificate validation must stay reachable before the custom domain
-    // activates. A favicon contains no confidential data. The presentation
-    // deck is public (no access code) and only needs its fonts. The entrance
-    // splash image backs the public login screen, so it must load without a
-    // cookie — it is a single branded marketing visual, nothing more.
-    // Everything else, including the onboarding landing page, is behind the gate.
-    if (path === "/presentation") {
-      return redirect("/presentation/");
-    }
+async function sessionUser(env, token) {
+  if (!token || !env.dscons_db) return null;
+  const tokenHash = await sha256(token);
+  const row = await env.dscons_db
+    .prepare(
+      `SELECT u.id, u.email, u.display_name, u.role, u.must_change, u.status, s.expires_at
+         FROM sessions s JOIN users u ON u.id = s.user_id
+        WHERE s.token_hash = ?`,
+    )
+    .bind(tokenHash)
+    .first();
+  if (!row) return null;
+  if (row.status !== "active" || row.expires_at < Math.floor(Date.now() / 1000)) return null;
+  return row;
+}
 
-    const publicPath =
-      path.startsWith("/.well-known/acme-challenge/") ||
-      path === "/favicon.svg" ||
-      path === "/presentation/" ||
-      path.startsWith("/assets/fonts/") ||
-      // Spaces may arrive percent-encoded (or not) depending on the client.
-      path === "/assets/images/new%20vision%20illustrations/web_ds-construction-headquarters-in-ghana.jpg" ||
-      path === "/assets/images/new vision illustrations/web_ds-construction-headquarters-in-ghana.jpg";
-    if (publicPath) {
-      return env.ASSETS.fetch(request);
-    }
+async function resolveUser(request, env) {
+  const token = readCookie(request, SESS_COOKIE);
+  if (token) {
+    const u = await sessionUser(env, token);
+    if (u) return u;
+  }
+  // Owner recovery: legacy shared-password cookie still counts as super admin.
+  const secret = (env.GATE_PASSWORD || "").trim();
+  const legacy = readCookie(request, COOKIE);
+  if (secret && legacy && (await validToken(secret, legacy))) {
+    return {
+      id: 0,
+      email: "shared-secret@ds.local",
+      display_name: "Owner (shared login)",
+      role: "super_admin",
+      must_change: 0,
+    };
+  }
+  return null;
+}
 
+async function ensureSharedUser(env) {
+  const db = env.dscons_db;
+  const existing = await db
+    .prepare("SELECT id FROM users WHERE email = ?")
+    .bind(SHARED_EMAIL)
+    .first();
+  if (existing) return existing.id;
+  const salt = randomHex(16);
+  const hash = await hashPassword(randomHex(32), salt);
+  const res = await db
+    .prepare(
+      `INSERT INTO users (email, display_name, role, password_hash, password_salt, must_change)
+       VALUES (?, ?, 'super_admin', ?, ?, 0)`,
+    )
+    .bind(SHARED_EMAIL, "Owner (shared login)", hash, salt)
+    .run();
+  return res.meta.last_row_id;
+}
+
+/* ---------------------------------------------------------------- routing */
+
+function canAccess(role, path) {
+  if (path.startsWith("/admin")) return role === "super_admin";
+  if (path.startsWith("/api/users")) return role === "super_admin";
+  if (path === "/api/me" || path === "/api/password") return true;
+  if (path.startsWith("/api/")) return false;
+  if (
+    path.startsWith("/documents/internal/") ||
+    path.startsWith("/tools/") ||
+    path.startsWith("/source/") ||
+    path.startsWith("/workspace")
+  ) {
+    return RANK[role] >= RANK.staff_admin;
+  }
+  // /, /dashboard/, /presentation/, /documents/client/, /documents/heritage-photos/, assets
+  return true;
+}
+
+function isPublic(path) {
+  return (
+    path.startsWith("/.well-known/acme-challenge/") ||
+    path === "/favicon.svg" ||
+    path.startsWith("/assets/fonts/") ||
+    // Splash + login background: one branded marketing visual, no confidential data.
+    path === "/assets/images/new%20vision%20illustrations/web_ds-construction-headquarters-in-ghana.jpg" ||
+    path === "/assets/images/new vision illustrations/web_ds-construction-headquarters-in-ghana.jpg"
+  );
+}
+
+async function serveAssets(request, env, user) {
+  const res = await env.ASSETS.fetch(request);
+  const ct = res.headers.get("content-type") || "";
+  if (!ct.includes("text/html") || !user) return res;
+  let text;
+  try {
+    text = await res.clone().text();
+  } catch (_) {
+    return res;
+  }
+  if (!text.includes("/*DS_USER*/null")) return res;
+  const info = JSON.stringify({
+    email: user.email,
+    name: user.display_name,
+    role: user.role,
+    must_change: !!user.must_change,
+  });
+  const headers = new Headers(res.headers);
+  headers.delete("content-length");
+  return new Response(text.replace("/*DS_USER*/null", info), {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+  });
+}
+
+/* ------------------------------------------------------------------ login */
+
+async function handleLogin(request, env, url) {
+  let email = "";
+  let password = "";
+  try {
+    const form = await request.formData();
+    email = String(form.get("email") || "").trim().toLowerCase();
+    password = String(form.get("password") || "");
+  } catch (_) {
+    /* fall through */
+  }
+  if (!password || (!email && !env.dscons_db)) return redirect("/login/?error=1");
+
+  const secret = (env.GATE_PASSWORD || "").trim();
+
+  // No D1 binding: fall back to the original shared-password gate.
+  if (!env.dscons_db) {
     if (!secret) {
-      return new Response("Workspace gate is not configured. Set the GATE_PASSWORD Pages secret.", {
+      return new Response("Workspace gate is not configured.", {
         status: 500,
         headers: { "Content-Type": "text/plain; charset=utf-8" },
       });
     }
+    const [given, stored] = await Promise.all([sha256(password), sha256(secret)]);
+    if (!email || !equal(given, stored)) return redirect("/login/?error=1");
+    const token = await issueToken(secret);
+    return redirect("/dashboard/", {
+      "Set-Cookie": `${COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${WINDOW_SECONDS}`,
+    });
+  }
 
-    if (path === "/logout") {
-      return redirect("/login/", {
-        "Set-Cookie": `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+  const db = env.dscons_db;
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+
+  const locked = await db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM login_attempts
+        WHERE email = ? AND ip = ? AND ok = 0
+          AND created_at > datetime('now', ?)`,
+    )
+    .bind(email || "-", ip, `-${LOCKOUT_MINUTES} minutes`)
+    .first();
+  if (locked && locked.n >= MAX_ATTEMPTS) return redirect("/login/?error=2");
+
+  const user = email
+    ? await db
+        .prepare("SELECT * FROM users WHERE email = ? AND status = 'active'")
+        .bind(email)
+        .first()
+    : null;
+
+  let ok = false;
+  let targetId = null;
+  if (user) {
+    const candidate = await hashPassword(password, user.password_salt);
+    if (equal(candidate, user.password_hash)) {
+      ok = true;
+      targetId = user.id;
+    }
+  }
+  // Owner recovery: the shared Pages secret always works, whatever the email.
+  if (!ok && secret && equal(await sha256(password), await sha256(secret))) {
+    ok = true;
+    targetId = await ensureSharedUser(env);
+  }
+
+  await db
+    .prepare("INSERT INTO login_attempts (email, ip, ok) VALUES (?, ?, ?)")
+    .bind(email || "-", ip, ok ? 1 : 0)
+    .run();
+
+  if (!ok) return redirect("/login/?error=1");
+
+  await db
+    .prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?")
+    .bind(targetId)
+    .run();
+  await db.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(Date.now() / 1000).run();
+
+  const token = randomHex(32);
+  await db
+    .prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
+    .bind(await sha256(token), targetId, Math.floor(Date.now() / 1000) + WINDOW_SECONDS)
+    .run();
+
+  const mustChange = user && user.id === targetId && user.must_change;
+  return redirect(mustChange ? "/dashboard/?force_password=1" : "/dashboard/", {
+    "Set-Cookie": `${SESS_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${WINDOW_SECONDS}`,
+  });
+}
+
+async function handleLogout(request, env) {
+  const token = readCookie(request, SESS_COOKIE);
+  if (token && env.dscons_db) {
+    try {
+      await env.dscons_db
+        .prepare("DELETE FROM sessions WHERE token_hash = ?")
+        .bind(await sha256(token))
+        .run();
+    } catch (_) {
+      /* best effort */
+    }
+  }
+  const headers = new Headers({ Location: "/login/", "Cache-Control": "no-store" });
+  headers.append(
+    "Set-Cookie",
+    `${SESS_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+  );
+  headers.append("Set-Cookie", `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`);
+  return new Response(null, { status: 303, headers });
+}
+
+/* ------------------------------------------------------------------- APIs */
+
+async function apiPassword(request, env, user) {
+  const body = await readJson(request);
+  const current = String(body.current || "");
+  const next = String(body.next || "");
+  if (next.length < 10) return json({ error: "New password must be at least 10 characters." }, 400);
+  const row = await env.dscons_db
+    .prepare("SELECT * FROM users WHERE id = ? AND status = 'active'")
+    .bind(user.id)
+    .first();
+  if (!row) return json({ error: "Account not found." }, 401);
+  const candidate = await hashPassword(current, row.password_salt);
+  if (!equal(candidate, row.password_hash)) {
+    return json({ error: "Current password is incorrect." }, 403);
+  }
+  const salt = randomHex(16);
+  const hash = await hashPassword(next, salt);
+  await env.dscons_db
+    .prepare(
+      "UPDATE users SET password_hash = ?, password_salt = ?, must_change = 0 WHERE id = ?",
+    )
+    .bind(hash, salt, row.id)
+    .run();
+  return json({ ok: true });
+}
+
+async function apiUsers(request, env, actor) {
+  const db = env.dscons_db;
+  if (request.method === "GET") {
+    const rows = await db
+      .prepare(
+        `SELECT id, email, display_name, role, status, must_change, created_at, last_login_at
+           FROM users ORDER BY id`,
+      )
+      .all();
+    return json({ users: rows.results || [] });
+  }
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+
+  const body = await readJson(request);
+  const action = String(body.action || "");
+
+  if (action === "create") {
+    const email = String(body.email || "").trim().toLowerCase();
+    const name = String(body.display_name || "").trim();
+    const role = String(body.role || "");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Invalid email address." }, 400);
+    if (!name) return json({ error: "Display name is required." }, 400);
+    if (!ROLES.includes(role)) return json({ error: "Invalid role." }, 400);
+    const exists = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+    if (exists) return json({ error: "That email already has an account." }, 409);
+    let password = String(body.password || "");
+    let mustChange = 0;
+    if (password) {
+      if (password.length < 10) {
+        return json({ error: "Password must be at least 10 characters." }, 400);
+      }
+    } else {
+      password = generatePassword();
+      mustChange = 1;
+    }
+    const salt = randomHex(16);
+    const hash = await hashPassword(password, salt);
+    const res = await db
+      .prepare(
+        `INSERT INTO users (email, display_name, role, password_hash, password_salt, must_change)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(email, name, role, hash, salt, mustChange)
+      .run();
+    return json({ ok: true, id: res.meta.last_row_id, password: mustChange ? password : null });
+  }
+
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid user id." }, 400);
+  const target = await db.prepare("SELECT * FROM users WHERE id = ?").bind(id).first();
+  if (!target) return json({ error: "User not found." }, 404);
+
+  if (action === "update") {
+    const role = body.role !== undefined ? String(body.role) : target.role;
+    const status = body.status !== undefined ? String(body.status) : target.status;
+    const name = body.display_name !== undefined ? String(body.display_name).trim() : target.display_name;
+    if (!ROLES.includes(role)) return json({ error: "Invalid role." }, 400);
+    if (!["active", "disabled"].includes(status)) return json({ error: "Invalid status." }, 400);
+    if (!name) return json({ error: "Display name is required." }, 400);
+    if (actor.id === id && (role !== actor.role || status === "disabled")) {
+      return json({ error: "You cannot change or disable your own account." }, 400);
+    }
+    // Never let the last active super admin be demoted or disabled.
+    if (actor.role === "super_admin" && target.role === "super_admin" && (role !== "super_admin" || status === "disabled")) {
+      const others = await db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM users WHERE role = 'super_admin' AND status = 'active' AND id != ?",
+        )
+        .bind(id)
+        .first();
+      if (!others || others.n < 1) {
+        return json({ error: "At least one active super admin must remain." }, 400);
+      }
+    }
+    await db
+      .prepare("UPDATE users SET display_name = ?, role = ?, status = ? WHERE id = ?")
+      .bind(name, role, status, id)
+      .run();
+    if (status === "disabled") {
+      await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
+    }
+    return json({ ok: true });
+  }
+
+  if (action === "reset") {
+    const password = generatePassword();
+    const salt = randomHex(16);
+    const hash = await hashPassword(password, salt);
+    await db
+      .prepare(
+        "UPDATE users SET password_hash = ?, password_salt = ?, must_change = 1 WHERE id = ?",
+      )
+      .bind(hash, salt, id)
+      .run();
+    await db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
+    return json({ ok: true, password });
+  }
+
+  return json({ error: "Unknown action." }, 400);
+}
+
+/* --------------------------------------------------------------- worker */
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    // Directory-URL normalisation (404s otherwise on Pages).
+    if (path === "/presentation") return redirect("/presentation/");
+    if (path === "/dashboard") return redirect("/dashboard/");
+    if (path === "/admin") return redirect("/admin/users/");
+    if (path === "/login") {
+      if (request.method === "POST") return handleLogin(request, env, url);
+      return redirect("/login/");
+    }
+
+    if (path === "/login/") {
+      if (request.method === "POST") return handleLogin(request, env, url);
+      return env.ASSETS.fetch(request);
+    }
+
+    if (isPublic(path)) return env.ASSETS.fetch(request);
+
+    if (path === "/logout") return handleLogout(request, env);
+
+    const user = await resolveUser(request, env);
+    if (!user) {
+      if (path.startsWith("/api/")) return json({ error: "Unauthorized." }, 401);
+      return redirect("/login/");
+    }
+
+    // Forced password change locks everything except the dashboard itself.
+    if (user.must_change) {
+      const allowed =
+        path.startsWith("/dashboard") ||
+        path.startsWith("/assets/") ||
+        path === "/favicon.svg" ||
+        path === "/api/password" ||
+        path === "/api/me" ||
+        path === "/logout";
+      if (!allowed) return redirect("/dashboard/?force_password=1");
+    }
+
+    if (path === "/api/me") {
+      return json({
+        email: user.email,
+        name: user.display_name,
+        role: user.role,
+        must_change: !!user.must_change,
       });
     }
-
-    if (path === "/login" || path === "/login/") {
-      if (request.method === "POST") {
-        let submitted = "";
-        try {
-          const form = await request.formData();
-          submitted = String(form.get("password") || "").trim();
-        } catch (_) {
-          submitted = "";
-        }
-        const [given, stored] = await Promise.all([sha256(submitted), sha256(secret)]);
-        if (!submitted || !equal(given, stored)) {
-          return redirect("/login?error=1");
-        }
-        const token = await issueToken(secret);
-        return redirect("/", {
-          "Set-Cookie": `${COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${WINDOW_SECONDS}`,
-        });
-      }
-      if (path === "/login") {
-        return redirect("/login/");
-      }
-      return env.ASSETS.fetch(request);
+    if (path === "/api/password") {
+      if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+      return apiPassword(request, env, user);
     }
-
-    const token = readCookie(request, COOKIE);
-    if (await validToken(secret, token)) {
-      return env.ASSETS.fetch(request);
+    if (path.startsWith("/api/users")) {
+      if (user.role !== "super_admin") return json({ error: "Forbidden." }, 403);
+      const origin = request.headers.get("origin");
+      if (origin && origin !== url.origin) return json({ error: "Bad origin." }, 403);
+      return apiUsers(request, env, user);
     }
+    if (path.startsWith("/api/")) return json({ error: "Not found." }, 404);
 
-    return redirect("/login/");
+    if (!canAccess(user.role, path)) return denyPage();
+
+    return serveAssets(request, env, user);
   },
 };
