@@ -260,16 +260,22 @@ async function serveAssets(request, env, user) {
   } catch (_) {
     return res;
   }
-  if (!text.includes("/*DS_USER*/null")) return res;
+  const marker = "/*DS_USER*/null";
+  const hasMarker = text.includes(marker);
   const info = JSON.stringify({
     email: user.email,
     name: user.display_name,
     role: user.role,
     must_change: !!user.must_change,
   });
+  // Role-label placeholder on the landing page, only substituted for roles we know.
+  const ROLE_LABELS = { user: "User", staff_admin: "Staff admin", super_admin: "Super admin" };
+  const roleLabel = ROLE_LABELS[user.role] || "User";
+  if (!hasMarker && !text.includes("{{ROLE_LABEL}}")) return res;
+  const rendered = text.replace("{{ROLE_LABEL}}", roleLabel);
   const headers = new Headers(res.headers);
   headers.delete("content-length");
-  return new Response(text.replace("/*DS_USER*/null", info), {
+  return new Response(hasMarker ? rendered.replace(marker, info) : rendered, {
     status: res.status,
     statusText: res.statusText,
     headers,

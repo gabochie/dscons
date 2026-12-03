@@ -231,7 +231,7 @@
       <p class="lede">For Mr Daniel Sogbodjor and the DS Management Team — a quiet place to see the findings, choose the way forward, and start turning 26 years of glass and steel work into booked site visits and healthier cash flow.</p>
       <p class="quiet">No ad spend. No audience tracking. No pressure to publish anything before you are ready.</p>
       <div class="cta-row">
-        <a class="btn" href="#access">Enter the private workspace →</a>
+        <a class="btn" href="/dashboard/">Enter your workspace →</a>
         <a class="btn ghost" href="#inside">See what is inside</a>
       </div>
       <div class="hero-note">Password protected · 12-hour access · For DS and Gabochie only</div>
@@ -342,17 +342,31 @@
 <section class="block access" id="access">
   <div class="wrap access-grid">
     <div>
-      <div class="eyebrow">You are already inside</div>
-      <h2>Everything is ready<br>for DS.</h2>
-      <p>The presentation, the documents and the Cash Sprint Board are arranged in the workspace portal. Start with the deck, or go straight to the five-number sprint board.</p>
-      <p style="margin-top:14px;font-size:13px;color:#7f8891">This page is private. It opens only after the workspace password has been accepted.</p>
+      <div class="eyebrow">Signed in as {{ROLE_LABEL}}</div>
+      <h2>Everything for<br>your role is ready.</h2>
+      <p>You're signed in to your DS Construction workspace. Your dashboard sidebar shows exactly what your role can open — no more, no less. Every link opens inside the workspace.</p>
+      <p style="margin-top:14px;font-size:13px;color:#7f8891">This page is private. Access is invite-only: a workspace super admin creates your account and sets your role. There is no self-sign-up. New accounts are asked to set their own password on first login.</p>
+      <div class="roles" style="margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        <div style="background:rgba(255,255,255,.05);border:1px solid #2c3642;padding:14px;border-radius:6px">
+          <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:7px">User</div>
+          <div style="font-size:12.5px;color:#c9c2b4;line-height:1.55">Presentation + client documents. The decision material, read-only.</div>
+        </div>
+        <div style="background:rgba(255,255,255,.05);border:1px solid #2c3642;padding:14px;border-radius:6px">
+          <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:7px">Staff admin</div>
+          <div style="font-size:12.5px;color:#c9c2b4;line-height:1.55">Everything, + internal strategy, Cash Sprint Board, December plan &amp; 2027 strategy, document portal.</div>
+        </div>
+        <div style="background:rgba(255,255,255,.05);border:1px solid #2c3642;padding:14px;border-radius:6px">
+          <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:7px">Super admin</div>
+          <div style="font-size:12.5px;color:#c9c2b4;line-height:1.55">Everything, + create accounts, set roles, reset passwords, edit plans.</div>
+        </div>
+      </div>
     </div>
     <div class="login-card">
       <div class="eyebrow" style="color:var(--gold)">Next step</div>
-      <h3 style="font-family:'Marcellus',serif;font-weight:400;font-size:22px;margin:12px 0 8px">The workspace portal</h3>
-      <p style="color:#b9c0c7;font-size:14px">One clear screen with the meeting deck, client documents, internal strategy, live tool and original source material.</p>
-      <a class="btn" href="/workspace/" style="display:flex;width:100%;margin-top:20px">Open the workspace →</a>
-      <div class="hint">Private · For DS Construction and Gabochie only</div>
+      <h3 style="font-family:'Marcellus',serif;font-weight:400;font-size:22px;margin:12px 0 8px">Your dashboard</h3>
+      <p style="color:#b9c0c7;font-size:14px">One sidebar app. Overview first; your role's views in the sidebar. Nothing opens outside — documents and tools read inside the dashboard.</p>
+      <a class="btn" href="/dashboard/" style="display:flex;width:100%;margin-top:20px">Open your dashboard →</a>
+      <div class="hint">Private · Invite-only · Role-enforced on every request</div>
     </div>
   </div>
 </section>
