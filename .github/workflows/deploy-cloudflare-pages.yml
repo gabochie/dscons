@@ -1,20 +1,54 @@
-name: Deploy to Cloudflare Pages
+name: Build, validate & deploy
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+# Least privilege: this job only reads the repo.
+permissions:
+  contents: read
+
+# Never let two deploys race each other.
+concurrency:
+  group: ds-gabochie-deploy
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Step-level `if` cannot reference secrets directly — job env can.
+      HAS_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install build dependencies
+        run: pip install -r requirements.txt
+
+      # Same pipeline as the local flow: internal/ + client/ are the source
+      # of truth, site/ is generated. Build here so a stale commit of site/
+      # can never reach production.
+      - name: Build site
+        run: python internal/build-site.py
+
+      - name: Validate site
+        run: python internal/validate-site.py
+
       - name: Deploy to Cloudflare Pages
-        uses: cloudflare/pages-action@v1
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: ds-gabochie
-          directory: site
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy site --project-name ds-gabochie --branch main --commit-dirty=true
+
+      - name: Deploy skipped — no API token yet
+        if: env.HAS_DEPLOY_TOKEN != 'true'
+        run: echo "::notice::CLOUDFLARE_API_TOKEN secret is not set — build + validation ran, deploy skipped."
