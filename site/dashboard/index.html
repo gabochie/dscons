@@ -281,6 +281,32 @@
     letter-spacing:.06em; cursor:pointer; border-radius:9px; }
   .pw-box .error { color:var(--bad); font-size:13px; margin-top:12px; }
 
+  /* First-run welcome block (inside the forced-password overlay) */
+  .pw-box .welcome {
+    margin:4px 0 14px; padding:13px 15px; border-radius:9px;
+    background:rgba(220,166,44,.07); border:1px solid var(--gold2);
+  }
+  .pw-box .welcome[hidden] { display:none; }
+  .pw-box .welcome .w-title {
+    font-family:"Marcellus",serif; font-size:14.5px; color:var(--gold);
+    letter-spacing:.03em; margin-bottom:6px;
+  }
+  .pw-box .welcome #pwRoleNote { font-size:12.5px; color:var(--sand); line-height:1.6; }
+  .pw-box .welcome #pwRoleNote b { color:var(--ivory); }
+  .pw-box .pw-row { display:flex; gap:8px; margin-top:6px; }
+  .pw-box .pw-row input { flex:1; min-width:0; }
+  .pw-box .pw-row button {
+    width:auto; flex:none; margin:0; padding:10px 13px; font-size:11.5px;
+    letter-spacing:.06em; border:1px solid var(--gold2); background:none;
+    color:var(--gold); border-radius:8px; cursor:pointer;
+  }
+  .pw-box .pw-row button:hover { background:rgba(220,166,44,.12); }
+  .pw-box .pw-actions { display:flex; align-items:center; gap:10px; margin-top:20px; }
+  .pw-box .pw-actions .btn {
+    width:auto; margin:0; padding:11px 16px; font-size:12.5px; letter-spacing:.05em;
+  }
+  .pw-box .pw-foot { margin-top:12px; font-size:11.5px; color:var(--muted); line-height:1.5; }
+
   .scrim { display:none; }
 
   /* ---------------------------------------------------- responsive */
@@ -671,7 +697,11 @@
             </select>
           </div>
           <div><label for="c-pw">Password (blank = generate)</label>
-            <input id="c-pw" class="inp" type="text" autocomplete="off" placeholder="auto-generate"></div>
+            <div style="display:flex;gap:6px">
+              <input id="c-pw" class="inp" type="text" autocomplete="off" placeholder="auto-generate" style="flex:1;min-width:0">
+              <button type="button" class="btn" id="c-pwGen" title="Generate a strong password">Gen</button>
+              <button type="button" class="btn" id="c-pwCopy" title="Copy password" hidden>Copy</button>
+            </div></div>
         </div>
         <div style="margin-top:16px"><button class="btn primary" id="createBtn">Create account</button></div>
         <div class="msg" id="createMsg"></div>
@@ -685,16 +715,26 @@
 
 <div class="pw-overlay" id="pwOverlay">
   <div class="pw-box">
-    <h3>Set your password</h3>
-    <p>This account was created with a temporary password. Choose your own to continue.</p>
+    <h3 id="pwTitle">Set your password</h3>
+    <p id="pwIntro">This account was created with a temporary password. Choose your own to continue.</p>
+    <div class="welcome" id="pwWelcome" hidden>
+      <div class="w-title">Welcome to the DS workspace</div>
+      <div id="pwRoleNote"></div>
+    </div>
     <label for="pw0">Current password</label>
     <input id="pw0" type="password" autocomplete="current-password">
     <label for="pw1">New password (10+ characters)</label>
     <input id="pw1" type="password" autocomplete="new-password">
-    <label for="pw2">Repeat new password</label>
-    <input id="pw2" type="password" autocomplete="new-password">
-    <button id="pwSave">Save password</button>
+    <div class="pw-row">
+      <input id="pw2" type="password" autocomplete="new-password" placeholder="Repeat new password">
+      <button type="button" id="pwGen" title="Generate a strong password">Generate</button>
+    </div>
+    <div class="pw-actions">
+      <button id="pwSave">Save password</button>
+      <button type="button" class="btn" id="pwCopy" hidden>Copy</button>
+    </div>
     <div class="error" id="pwErr" hidden></div>
+    <div class="pw-foot">After this you'll land on your overview — everything for your role is in the sidebar.</div>
   </div>
 </div>
 
@@ -821,19 +861,51 @@
     document.getElementById("soon").hidden = u.role === "user";
 
     if (u.must_change || new URLSearchParams(location.search).get("force_password") === "1") {
+      setupWelcome(u.role);
       document.getElementById("pwOverlay").classList.add("on");
+      setTimeout(function () { document.getElementById("pw0").focus(); }, 60);
     }
     go((location.hash || "").replace(/^#\//, "") || "overview", true);
     if (u.role === "super_admin") loadUsers();
   }
 
-  if (USER) {
-    apply(USER);
-  } else {
-    fetch("/api/me", { credentials:"same-origin" }).then(function (r) {
-      return r.ok ? r.json() : null;
-    }).then(apply).catch(function () {});
+  /* First-run welcome — role-aware orientation inside the password overlay. */
+  var WELCOME = {
+    user: "<b>Your access:</b> the client presentation, the decision guide, the offer, the audit summary, the 30-day foundations, the Heritage Portfolio and the Option D agreement. Open any card — it reads inside this workspace. Everything you need for the decision is on the overview.",
+    staff_admin: "<b>Your access:</b> everything a user sees, plus the internal strategy library, the Cash Sprint Board, the December daily plan and the full 2027 month-by-month strategy. Tick days off in December, track the five numbers in Tools.",
+    super_admin: "<b>Your access:</b> everything staff and users see, plus <b>User management</b> — create accounts, set roles, disable access and reset passwords. Roles are enforced server-side on every request."
+  };
+  function setupWelcome(role) {
+    document.getElementById("pwTitle").textContent = "Choose your password";
+    document.getElementById("pwIntro").textContent =
+      "This account was created with a temporary password. Set your own, then you're in.";
+    document.getElementById("pwRoleNote").innerHTML = WELCOME[role] || WELCOME.user;
+    document.getElementById("pwWelcome").hidden = false;
   }
+
+  /* Password generator — mirrors the server's word-word-####-DS format. */
+  var PW_WORDS = ["amber","cobalt","harbor","lantern","meadow","quartz",
+                  "summit","timber","vellum","zephyr","granite","indigo"];
+  function generatePassword() {
+    var buf = new Uint32Array(3);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (var i = 0; i < 3; i++) buf[i] = Math.floor(Math.random() * 4294967296);
+    var w = function () { return PW_WORDS[buf[0] % PW_WORDS.length]; };
+    return w() + "-" + w() + "-" + (1000 + (buf[2] % 9000)) + "-DS";
+  }
+  document.getElementById("pwGen").addEventListener("click", function () {
+    var gen = generatePassword();
+    document.getElementById("pw1").value = gen;
+    document.getElementById("pw2").value = gen;
+    document.getElementById("pw2").type = "text";   // reveal so it can be copied
+    document.getElementById("pwCopy").hidden = false;
+  });
+  document.getElementById("pwCopy").addEventListener("click", function () {
+    var btn = this, val = document.getElementById("pw1").value;
+    var done = function () { var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(done, done);
+    else { document.getElementById("pw1").select(); try { document.execCommand("copy"); } catch (e) {} done(); }
+  });
 
   /* ------------------------------------------------- forced change */
   document.getElementById("pwSave").addEventListener("click", function () {
@@ -854,6 +926,14 @@
         err.textContent = "Network error — try again."; err.hidden = false;
       });
   });
+
+  if (USER) {
+    apply(USER);
+  } else {
+    fetch("/api/me", { credentials:"same-origin" }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(apply).catch(function () {});
+  }
 
   /* -------------------------------------------------------- admin */
   function show(el, text, ok) { el.className = "msg " + (ok ? "ok" : "err"); el.innerHTML = text; }
@@ -934,6 +1014,19 @@
     }
   });
 
+  /* Admin password generator — same word-word-####-DS format the server issues. */
+  document.getElementById("c-pwGen").addEventListener("click", function () {
+    var gen = generatePassword();
+    document.getElementById("c-pw").value = gen;
+    document.getElementById("c-pwCopy").hidden = false;
+  });
+  document.getElementById("c-pwCopy").addEventListener("click", function () {
+    var btn = this, val = document.getElementById("c-pw").value;
+    var done = function () { var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(done, done);
+    else { var el = document.getElementById("c-pw"); el.select(); try { document.execCommand("copy"); } catch (e) {} done(); }
+  });
+
   document.getElementById("createBtn").addEventListener("click", function () {
     var msg = document.getElementById("createMsg");
     hide(msg);
@@ -952,6 +1045,7 @@
       document.getElementById("c-name").value = "";
       document.getElementById("c-email").value = "";
       document.getElementById("c-pw").value = "";
+      document.getElementById("c-pwCopy").hidden = true;
       loadUsers();
     }).catch(function () { show(msg, "Network error — try again.", false); });
   });

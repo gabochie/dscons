@@ -4,39 +4,70 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>DS Construction — Engagement Workspace</title>
+<title>Document portal — DS Construction</title>
 <style>
   @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
   @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
-  :root { --ink:#0d1218; --paper:#faf8f2; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --line:#e5dfd1; }
+  :root {
+    --ink:#0d1218; --ink2:#141d27; --paper:#faf8f2; --ivory:#f4efe2;
+    --gold:#dca62c; --gold2:#b78b2a; --sand:#6a6354; --muted:#8b9299;
+    --line:#e5dfd1; --white:#fff; --side-w:236px;
+  }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.6; color:#2b3138; background:var(--paper); }
-  header { background:var(--ink); color:var(--ivory); padding:20px 5vw 0; }
-  .top { display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; }
-  .lockup { display:flex; align-items:center; gap:12px; }
-  .mark { width:38px; height:38px; border:1px solid var(--gold); color:var(--gold); display:flex; align-items:center; justify-content:center; font-weight:700; transform:skew(-8deg); }
-  .lockup b { font-family:"Playfair",serif; letter-spacing:.16em; font-size:15px; display:block; }
-  .lockup small { display:block; font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); }
-  .badge { border:1px solid #3a4350; border-radius:999px; padding:6px 14px; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#cfc8b8; }
-  .badge::before { content:"●"; color:var(--gold); margin-right:8px; }
-  .hero { padding:54px 5vw 44px; max-width:1200px; }
-  .kicker { font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:var(--gold2); margin-bottom:14px; }
-  h1 { font-family:"Playfair",serif; font-size:clamp(34px,5vw,68px); line-height:1.05; }
-  .hero p { margin-top:16px; max-width:62ch; color:#c9c2b2; font-size:clamp(15px,1.5vw,20px); }
-  .cta { display:flex; gap:10px; margin-top:26px; flex-wrap:wrap; }
-  .cta a { padding:11px 20px; border-radius:999px; text-decoration:none; font-size:13px; font-weight:600; letter-spacing:.02em; }
-  .a1 { background:var(--gold); color:var(--ink); } .a2 { border:1px solid #4a5562; color:var(--ivory); }
-  .a1:hover,.a2:hover { filter:brightness(1.1); }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); border-top:1px solid #2a333e; }
-  .stat { padding:18px 0 22px; border-right:1px solid #2a333e; }
-  .stat .n { font-family:"Playfair",serif; font-size:30px; color:var(--gold); line-height:1; }
-  .stat .l { font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:#8b9299; margin-top:8px; }
-  nav { position:sticky; top:0; z-index:20; background:rgba(250,248,242,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); display:flex; gap:4px; padding:10px 5vw; flex-wrap:wrap; }
-  nav a { color:var(--sand); text-decoration:none; font-size:12px; padding:7px 13px; border-radius:999px; }
-  nav a:hover { background:#f0ebdd; color:var(--ink); }
-  main { max-width:1200px; margin:0 auto; padding:40px 5vw 80px; }
-  section { margin-bottom:54px; scroll-margin-top:80px; }
-  h2 { font-family:"Marcellus",serif; font-size:27px; font-weight:400; color:var(--ink); }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.6;
+    color:#2b3138; background:var(--paper); -webkit-font-smoothing:antialiased;
+  }
+  a { color:inherit; }
+
+  /* ---------------------------------------------------------- sidebar */
+  .sidebar {
+    position:fixed; inset:0 auto 0 0; width:var(--side-w); z-index:40;
+    background:var(--ink); color:var(--ivory);
+    display:flex; flex-direction:column; border-right:1px solid #202a35;
+  }
+  .brand { display:flex; align-items:center; gap:11px; padding:18px 16px 14px; }
+  .mark {
+    width:38px; height:38px; flex:none; border:1px solid var(--gold); color:var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font:700 14px/1 Georgia,serif; transform:skew(-8deg);
+  }
+  .brand b { display:block; font-family:"Playfair",serif; font-size:14px; letter-spacing:.14em; }
+  .brand small { display:block; font-size:8.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-top:2px; }
+  .nav { padding:10px 10px 0; display:flex; flex-direction:column; gap:2px; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; width:100%;
+    padding:10px 12px; border:0; border-radius:8px; background:none;
+    color:#cfc8b8; font:inherit; font-size:13px; text-align:left; text-decoration:none;
+    cursor:pointer; position:relative; transition:.15s;
+  }
+  .nav-item svg { width:16px; height:16px; flex:none; opacity:.75; }
+  .nav-item:hover { background:rgba(255,255,255,.05); color:var(--ivory); }
+  .nav-item.active { color:var(--gold); background:linear-gradient(90deg, rgba(220,166,44,.14), rgba(220,166,44,.03)); }
+  .nav-item.active::before {
+    content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px;
+    background:var(--gold); border-radius:0 3px 3px 0;
+  }
+  .nav-item.active svg { opacity:1; }
+  .nav-foot { margin-top:auto; padding:16px; border-top:1px solid #202a35; }
+  .nav-foot .lock { font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:#8b9299; }
+  .nav-foot a.dash { display:inline-block; margin-top:10px; color:var(--gold); font-size:12px; text-decoration:none; }
+
+  /* ----------------------------------------------------------- main */
+  .shell { margin-left:var(--side-w); min-height:100vh; display:flex; flex-direction:column; }
+  .topbar {
+    position:sticky; top:0; z-index:30; height:62px; flex:none;
+    display:flex; align-items:center; gap:14px; padding:0 30px;
+    background:rgba(13,18,24,.88); backdrop-filter:blur(10px); color:var(--ivory);
+    border-bottom:1px solid #202a35;
+  }
+  .topbar h1 { font:400 18px/1 "Marcellus",serif; letter-spacing:.03em; }
+  .topbar .right { margin-left:auto; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
+  .burger { display:none; background:none; border:1px solid #2b3541; border-radius:8px; color:var(--ivory); width:36px; height:36px; cursor:pointer; }
+  main { max-width:1200px; width:100%; margin:0 auto; padding:34px 34px 80px; }
+  section { scroll-margin-top:84px; }
+  h2 { font-family:"Marcellus",serif; font-size:26px; font-weight:400; color:var(--ink); }
   h2 span { font-family:"Segoe UI",Arial,sans-serif; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold2); margin-left:12px; }
   .sub { color:var(--sand); font-size:14px; margin:8px 0 22px; max-width:75ch; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
@@ -46,7 +77,7 @@
   .card .ttl { font-family:"Marcellus",serif; font-size:17px; color:var(--ink); margin:7px 0 6px; }
   .card .dsc { font-size:12.5px; color:#6f7780; line-height:1.5; }
   .card .ext { display:inline-block; margin-top:10px; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold2); }
-  .feature { display:grid; grid-template-columns:1.4fr 1fr; gap:0; border:1px solid var(--line); background:#fff; margin-bottom:22px; }
+  .feature { display:grid; grid-template-columns:1.4fr 1fr; border:1px solid var(--line); background:#fff; }
   .feature .body { padding:28px; }
   .feature .body h3 { font-family:"Playfair",serif; font-size:32px; line-height:1.2; margin-bottom:12px; }
   .feature .body p { color:#5f6670; font-size:14px; max-width:58ch; }
@@ -54,122 +85,186 @@
   .feature .side .big { font-family:"Playfair",serif; font-size:54px; color:var(--gold); line-height:1; }
   .feature .side .l { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#9aa1a8; margin-top:10px; }
   .feature .side a { color:var(--gold); font-size:13px; text-decoration:none; font-weight:600; }
-  .note { background:#f7f0dc; border-left:3px solid var(--gold); padding:14px 18px; font-size:13px; color:#6a5a34; margin-top:18px; }
-  footer { background:var(--ink); color:#8b9299; padding:30px 5vw; font-size:12px; }
+  .a1 { background:var(--gold); color:var(--ink); border-radius:999px; padding:11px 20px; font-size:13px; font-weight:600; text-decoration:none; display:inline-block; }
+  .a1:hover { filter:brightness(1.1); }
+  .note { background:#f7f0dc; border-left:3px solid var(--gold); padding:14px 18px; font-size:13px; color:#6a5a34; }
+  footer { background:var(--ink); color:#8b9299; padding:24px 34px; font-size:12px; }
   footer b { color:var(--ivory); font-family:"Playfair",serif; letter-spacing:.1em; }
-  @media(max-width:760px){ .feature{grid-template-columns:1fr} .stat{border-right:0} }
+
+  /* ------------------------------------------------------ responsive */
+  .scrim { display:none; }
+  @media(max-width:900px) {
+    .sidebar { transform:translateX(-100%); transition:transform .25s; box-shadow:none; }
+    .sidebar.open { transform:translateX(0); box-shadow:0 0 60px rgba(0,0,0,.6); }
+    .shell { margin-left:0; }
+    .burger { display:block; }
+    .topbar { padding:0 18px; }
+    main { padding:24px 18px 60px; }
+    .scrim { display:block; position:fixed; inset:0; z-index:35; background:rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:.25s; }
+    .scrim.on { opacity:1; pointer-events:auto; }
+  }
+  @media(max-width:760px) { .feature { grid-template-columns:1fr; } }
+  @media print {
+    .sidebar,.topbar,.scrim { display:none !important; }
+    .shell { margin-left:0; } body { background:#fff; color:#000; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="top">
-    <div class="lockup"><span class="mark">DS</span><span><b>DS CONSTRUCTION</b><small>Engagement workspace · Gabochie</small></span></div>
-    <span class="badge">Access controlled · Private</span>
-  </div>
-  <div class="hero">
-    <div class="kicker">Prepared for Daniel Sogbodjor · 27 November 2026</div>
-    <h1>Everything for the next 90 days,<br>in one place.</h1>
-    <p>The presentation, the findings, the proposals, the yardstick and the working tool — organised so the decision can be made in one sitting and the sprint can start the next morning.</p>
-    <div class="cta">
-      <a class="a1" href="/presentation/index.html">▶ Open the client presentation</a>
-      <a class="a2" href="/tools/cash-sprint/index.html">Open Cash Sprint Board</a>
-    </div>
-  </div>
-  <div class="stats">
-    <div class="stat"><div class="n">90</div><div class="l">Days · emergency sprint</div></div>
-    <div class="stat"><div class="n">GHS 2.6–14M</div><div class="l">Indicative annual revenue leak</div></div>
-    <div class="stat"><div class="n">7</div><div class="l">Strategic gaps identified</div></div>
-    <div class="stat"><div class="n">3</div><div class="l">Solutions with cost &amp; clock</div></div>
-  </div>
-</header>
 
-<nav>
-  <a href="/">Introduction</a>
-  <a href="#presentation">Presentation</a>
-  <a href="#client">Client documents</a>
-  <a href="#internal">Internal strategy</a>
-  <a href="#tools">Tools</a>
-  <a href="#source">Source material</a>
-</nav>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <span class="mark">DS</span>
+    <span><b>DS CONSTRUCTION</b><small>Engagement · Gabochie</small></span>
+  </div>
+  <nav class="nav" id="nav">
+    <a class="nav-item" href="#presentation" data-nav="presentation">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.2l5 2.3-5 2.3z"/></svg>
+      Presentation
+    </a>
+    <a class="nav-item" href="#client" data-nav="client">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+      Client documents
+    </a>
+    <a class="nav-item" href="#internal" data-nav="internal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+      Internal strategy
+    </a>
+    <a class="nav-item" href="#tools" data-nav="tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4z"/></svg>
+      Tools
+    </a>
+    <a class="nav-item" href="#source" data-nav="source">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+      Source material
+    </a>
+  </nav>
+  <div class="nav-foot">
+    <div class="lock">● Access controlled · Private</div>
+    <a class="dash" href="/dashboard/">← Back to dashboard</a>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
 
-<main>
+<div class="shell">
+  <div class="topbar">
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+    <h1>Document portal</h1>
+    <span class="right">DS · Confidential</span>
+  </div>
 
-  <section id="presentation">
-    <h2>Presentation <span>Start here</span></h2>
-    <p class="sub">A 14-slide deck covering what was found, the urgent problem, the three solutions, their cost and timeline, and the decision required today. Use the arrow keys; print to PDF for a leave-behind.</p>
-    <div class="feature">
-      <div class="body">
-        <h3>The next 90 days decide the next 26 years.</h3>
-        <p>Findings → urgent problem → three doors → Solution 1 / 2 / 3 → cost and clock → the tool → trust architecture → the ask. Designed to be presented in 12–15 minutes, then discussed.</p>
-        <a class="a1" style="display:inline-block;margin-top:18px" href="/presentation/index.html">Open slide deck →</a>
+  <main>
+
+    <section id="presentation">
+      <h2>Presentation <span>Start here</span></h2>
+      <p class="sub">A 14-slide deck covering what was found, the urgent problem, the three solutions, their cost and timeline, and the decision required today. Use the arrow keys; print to PDF for a leave-behind.</p>
+      <div class="feature">
+        <div class="body">
+          <h3>The next 90 days decide the next 26 years.</h3>
+          <p>Findings → urgent problem → three doors → Solution 1 / 2 / 3 → cost and clock → the tool → trust architecture → the ask. Designed to be presented in 12–15 minutes, then discussed.</p>
+          <a class="a1" style="margin-top:18px" href="/presentation/index.html">Open slide deck →</a>
+        </div>
+        <div class="side">
+          <div><div class="big">14</div><div class="l">Slides · 16:9 · print-ready</div></div>
+          <a href="/presentation/index.html">Press → to begin</a>
+        </div>
       </div>
-      <div class="side">
-        <div><div class="big">14</div><div class="l">Slides · 16:9 · print-ready</div></div>
-        <a href="/presentation/index.html">Press → to begin</a>
+    </section>
+
+    <section id="client">
+      <h2>Client documents <span>For DS · show / send</span></h2>
+      <p class="sub">The plain-language decision guide, the offer, the free proof sample, the 30-day foundations and the signature-stage agreement.</p>
+      <div class="grid">
+        <a class="card" href="/documents/client/00-simple-decision-guide-elite.html"><div class="idx">00 · READ FIRST</div><div class="ttl">Simple Decision Guide</div><div class="dsc">Three doors in plain language — no jargon. The cover for the whole engagement.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/client/01-winning-offer-proposal.html"><div class="idx">01</div><div class="ttl">Winning Offer Proposal</div><div class="dsc">Four options including the recommended private legacy-led partnership; KPI-tied payment structure.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/client/02-audit-summary-giveaway.html"><div class="idx">02</div><div class="ttl">Audit Summary Giveaway</div><div class="dsc">Sanitised, kept by DS regardless of the decision. The trust asset.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/client/03-30-day-non-negotiable-foundations.html"><div class="idx">03</div><div class="ttl">30-Day Non-Negotiables</div><div class="dsc">Owners, deadlines and direct costs for the first 30 days. No paid ads.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/client/04-option-d-private-pipeline-agreement.html"><div class="idx">04 · SIGNATURE STAGE</div><div class="ttl">Option D Agreement</div><div class="dsc">Qualified-invitation definition, monthly guarantee, fee mechanics and annexes.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/client/05-heritage-portfolio-sample-elite.html"><div class="idx">05 · FREE PROOF</div><div class="ttl">Heritage Portfolio Sample</div><div class="dsc">The brand-led sample built from DS's own iconic projects. Door 1 close.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/client/06-client-presentation.html"><div class="idx">06 · THIS DECK</div><div class="ttl">Client Presentation</div><div class="dsc">The slide deck shown in this workspace, also available standalone.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/client/00-simple-decision-guide-elite.pdf"><div class="idx">PRINT COPY</div><div class="ttl">Decision Guide · PDF</div><div class="dsc">Send-ready A4 meeting and print copy addressed to Daniel Sogbodjor.</div><span class="ext">PDF ↗</span></a>
+        <a class="card" href="/documents/client/05-heritage-portfolio-sample-elite.pdf"><div class="idx">PRINT COPY</div><div class="ttl">Heritage Portfolio · PDF</div><div class="dsc">Send-ready 15-page A4 edition for Door 1 and private introductions.</div><span class="ext">PDF ↗</span></a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="client">
-    <h2>Client documents <span>For DS · show / send</span></h2>
-    <p class="sub">The plain-language decision guide, the offer, the free proof sample, the 30-day foundations and the signature-stage agreement.</p>
-    <div class="grid">
-      <a class="card" href="/documents/client/00-simple-decision-guide-elite.html"><div class="idx">00 · READ FIRST</div><div class="ttl">Simple Decision Guide</div><div class="dsc">Three doors in plain language — no jargon. The cover for the whole engagement.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/client/01-winning-offer-proposal.html"><div class="idx">01</div><div class="ttl">Winning Offer Proposal</div><div class="dsc">Four options including the recommended private legacy-led partnership; KPI-tied payment structure.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/client/02-audit-summary-giveaway.html"><div class="idx">02</div><div class="ttl">Audit Summary Giveaway</div><div class="dsc">Sanitised, kept by DS regardless of the decision. The trust asset.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/client/03-30-day-non-negotiable-foundations.html"><div class="idx">03</div><div class="ttl">30-Day Non-Negotiables</div><div class="dsc">Owners, deadlines and direct costs for the first 30 days. No paid ads.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/client/04-option-d-private-pipeline-agreement.html"><div class="idx">04 · SIGNATURE STAGE</div><div class="ttl">Option D Agreement</div><div class="dsc">Qualified-invitation definition, monthly guarantee, fee mechanics and annexes.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/client/05-heritage-portfolio-sample-elite.html"><div class="idx">05 · FREE PROOF</div><div class="ttl">Heritage Portfolio Sample</div><div class="dsc">The brand-led sample built from DS's own iconic projects. Door 1 close.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/client/06-client-presentation.html"><div class="idx">06 · THIS DECK</div><div class="ttl">Client Presentation</div><div class="dsc">The slide deck shown in this workspace, also available standalone.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/client/00-simple-decision-guide-elite.pdf"><div class="idx">PRINT COPY</div><div class="ttl">Decision Guide · PDF</div><div class="dsc">Send-ready A4 meeting and print copy addressed to Daniel Sogbodjor.</div><span class="ext">PDF ↗</span></a>
-      <a class="card" href="/documents/client/05-heritage-portfolio-sample-elite.pdf"><div class="idx">PRINT COPY</div><div class="ttl">Heritage Portfolio · PDF</div><div class="dsc">Send-ready 15-page A4 edition for Door 1 and private introductions.</div><span class="ext">PDF ↗</span></a>
-    </div>
-  </section>
+    <section id="internal">
+      <h2>Internal strategy <span>Confidential · consultant &amp; DS leadership</span></h2>
+      <p class="sub">The candid diagnosis, the pricing playbook, the sales-system design, the emergency sprint rules and the findings/solution/cost/timeline record. Kept in the workspace by design — not for general circulation.</p>
+      <div class="grid">
+        <a class="card" href="/documents/internal/10-strategic-diagnosis-and-transformation-roadmap.html"><div class="idx">10</div><div class="ttl">Strategic Diagnosis &amp; Roadmap</div><div class="dsc">The seven gaps, the 5/10-year question and the transformation pillars.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/12-business-continuity-key-person-protection.html"><div class="idx">12</div><div class="ttl">Business Continuity</div><div class="dsc">Key-person risk and what has to survive beyond the founder.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/13-emergency-sales-strategy.html"><div class="idx">13</div><div class="ttl">Emergency Sales Strategy</div><div class="dsc">The 90-day sprint rules, five-number scoreboard and fast-cash menu.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/14-lead-engine-site-intelligence.html"><div class="idx">14</div><div class="ttl">Lead Engine · Site Intelligence</div><div class="dsc">Live sites, named targets and the B2B acquisition surface.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/15-findings-solution-cost-and-timeline.html"><div class="idx">15</div><div class="ttl">Findings · Solution · Cost · Timeline</div><div class="dsc">The consolidated record behind the presentation.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/02-marketing-audit-full.html"><div class="idx">02</div><div class="ttl">Marketing Audit · Full</div><div class="dsc">Candid findings. Present as neutral “opportunities” after signing.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/03-solutions-action-plan-internal.html"><div class="idx">03</div><div class="ttl">Solutions Action Plan</div><div class="dsc">Delivery workplan, tips and week-by-week operations.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/04-budget-and-consultant-fees-confidential.html"><div class="idx">04 · EYES ONLY</div><div class="ttl">Budget &amp; Consultant Fees</div><div class="dsc">Pricing playbook and negotiation anchors. For Gideon only.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/05-sales-system-design-internal.html"><div class="idx">05</div><div class="ttl">Sales System Design</div><div class="dsc">Method specifications; share extracts as a SOW after signing.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/08-value-at-stake-model.html"><div class="idx">08</div><div class="ttl">Value-at-Stake Model</div><div class="dsc">The GHS 2.6–14M leak model and KPI → money mapping.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/16-app-concept.html"><div class="idx">16</div><div class="ttl">App Concept · Command Center</div><div class="dsc">From strategy documents to an execution operating system.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/17-phase1-build-spec.html"><div class="idx">17</div><div class="ttl">Phase 1 Build Spec</div><div class="dsc">Fields, workflows and acceptance criteria for the Cash Sprint Board.</div><span class="ext">HTML ↗</span></a>
+      </div>
+    </section>
 
-  <section id="internal">
-    <h2>Internal strategy <span>Confidential · consultant &amp; DS leadership</span></h2>
-    <p class="sub">The candid diagnosis, the pricing playbook, the sales-system design, the emergency sprint rules and the findings/solution/cost/timeline record. Kept in the workspace by design — not for general circulation.</p>
-    <div class="grid">
-      <a class="card" href="/documents/internal/10-strategic-diagnosis-and-transformation-roadmap.html"><div class="idx">10</div><div class="ttl">Strategic Diagnosis &amp; Roadmap</div><div class="dsc">The seven gaps, the 5/10-year question and the transformation pillars.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/12-business-continuity-key-person-protection.html"><div class="idx">12</div><div class="ttl">Business Continuity</div><div class="dsc">Key-person risk and what has to survive beyond the founder.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/13-emergency-sales-strategy.html"><div class="idx">13</div><div class="ttl">Emergency Sales Strategy</div><div class="dsc">The 90-day sprint rules, five-number scoreboard and fast-cash menu.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/14-lead-engine-site-intelligence.html"><div class="idx">14</div><div class="ttl">Lead Engine · Site Intelligence</div><div class="dsc">Live sites, named targets and the B2B acquisition surface.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/15-findings-solution-cost-and-timeline.html"><div class="idx">15</div><div class="ttl">Findings · Solution · Cost · Timeline</div><div class="dsc">The consolidated record behind the presentation.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/02-marketing-audit-full.html"><div class="idx">02</div><div class="ttl">Marketing Audit · Full</div><div class="dsc">Candid findings. Present as neutral “opportunities” after signing.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/03-solutions-action-plan-internal.html"><div class="idx">03</div><div class="ttl">Solutions Action Plan</div><div class="dsc">Delivery workplan, tips and week-by-week operations.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/04-budget-and-consultant-fees-confidential.html"><div class="idx">04 · EYES ONLY</div><div class="ttl">Budget &amp; Consultant Fees</div><div class="dsc">Pricing playbook and negotiation anchors. For Gideon only.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/05-sales-system-design-internal.html"><div class="idx">05</div><div class="ttl">Sales System Design</div><div class="dsc">Method specifications; share extracts as a SOW after signing.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/08-value-at-stake-model.html"><div class="idx">08</div><div class="ttl">Value-at-Stake Model</div><div class="dsc">The GHS 2.6–14M leak model and KPI → money mapping.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/16-app-concept.html"><div class="idx">16</div><div class="ttl">App Concept · Command Center</div><div class="dsc">From strategy documents to an execution operating system.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/17-phase1-build-spec.html"><div class="idx">17</div><div class="ttl">Phase 1 Build Spec</div><div class="dsc">Fields, workflows and acceptance criteria for the Cash Sprint Board.</div><span class="ext">HTML ↗</span></a>
-    </div>
-  </section>
+    <section id="tools">
+      <h2>Tools <span>Built · usable now</span></h2>
+      <p class="sub">The lightweight execution layer. No build step, no accounts — open in a browser and start entering real data.</p>
+      <div class="grid">
+        <a class="card" href="/tools/cash-sprint/index.html"><div class="idx">PHASE 1 · LIVE</div><div class="ttl">Cash Sprint Board</div><div class="dsc">Scoreboard · debtors · milestone billing · open quotes · deposit compliance. Saves in the browser.</div><span class="ext">Open tool ↗</span></a>
+        <a class="card" href="/documents/internal/client-acquisition-yardstick.html"><div class="idx">YARDSTICK</div><div class="ttl">Client Acquisition Yardstick</div><div class="dsc">The DS-specific acquisition scorecard and Day-30 checklist derived from the source brief.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/09-revenue-leak-scorecard-product.html"><div class="idx">GABOCHIE PRODUCT</div><div class="ttl">Revenue Leak Scorecard</div><div class="dsc">Product spec for the free scorecard and paid audit — not a DS deliverable.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/06-marketing-site-redeploy-runbook.html"><div class="idx">RUNBOOK</div><div class="ttl">Marketing Site Redeploy</div><div class="dsc">mkt.gabochie.com fix path and active reference links.</div><span class="ext">HTML ↗</span></a>
+        <a class="card" href="/documents/internal/07-web-vendor-collaboration.html"><div class="idx">RACI</div><div class="ttl">Web Vendor Collaboration</div><div class="dsc">Technical correction brief and asset-ownership checklist for DS's developer.</div><span class="ext">HTML ↗</span></a>
+      </div>
+      <div class="note" style="margin-top:18px"><strong>Data note:</strong> the Cash Sprint Board stores entries in the browser's local storage on the device used. It does not sync between devices and does not send DS customer data to any server.</div>
+    </section>
 
-  <section id="tools">
-    <h2>Tools <span>Built · usable now</span></h2>
-    <p class="sub">The lightweight execution layer. No build step, no accounts — open in a browser and start entering real data.</p>
-    <div class="grid">
-      <a class="card" href="/tools/cash-sprint/index.html"><div class="idx">PHASE 1 · LIVE</div><div class="ttl">Cash Sprint Board</div><div class="dsc">Scoreboard · debtors · milestone billing · open quotes · deposit compliance. Saves in the browser.</div><span class="ext">Open tool ↗</span></a>
-      <a class="card" href="/documents/internal/client-acquisition-yardstick.html"><div class="idx">YARDSTICK</div><div class="ttl">Client Acquisition Yardstick</div><div class="dsc">The DS-specific acquisition scorecard and Day-30 checklist derived from the source brief.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/09-revenue-leak-scorecard-product.html"><div class="idx">GABOCHIE PRODUCT</div><div class="ttl">Revenue Leak Scorecard</div><div class="dsc">Product spec for the free scorecard and paid audit — not a DS deliverable.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/06-marketing-site-redeploy-runbook.html"><div class="idx">RUNBOOK</div><div class="ttl">Marketing Site Redeploy</div><div class="dsc">mkt.gabochie.com fix path and active reference links.</div><span class="ext">HTML ↗</span></a>
-      <a class="card" href="/documents/internal/07-web-vendor-collaboration.html"><div class="idx">RACI</div><div class="ttl">Web Vendor Collaboration</div><div class="dsc">Technical correction brief and asset-ownership checklist for DS's developer.</div><span class="ext">HTML ↗</span></a>
-    </div>
-    <div class="note"><strong>Data note:</strong> the Cash Sprint Board stores entries in the browser's local storage on the device used. It does not sync between devices and does not send DS customer data to any server.</div>
-  </section>
+    <section id="source">
+      <h2>Source material <span>As received</span></h2>
+      <p class="sub">The original brief and company material supplied by DS, preserved unaltered.</p>
+      <div class="grid">
+        <a class="card" href="/source/client-aquisit.txt"><div class="idx">DS SUPPLIED</div><div class="ttl">Client Aquisit.txt</div><div class="dsc">The original acquisition source material used to build the yardstick.</div><span class="ext">TXT ↗</span></a>
+        <a class="card" href="/source/dsconspdf/DS_Construction_Company_Profile.pdf"><div class="idx">DS SUPPLIED</div><div class="ttl">Company Profile</div><div class="dsc">Original DS Construction company profile PDF.</div><span class="ext">PDF ↗</span></a>
+        <a class="card" href="/source/dsconspdf/Ds Catalogue.pdf"><div class="idx">DS SUPPLIED</div><div class="ttl">DS Catalogue</div><div class="dsc">Original product catalogue PDF.</div><span class="ext">PDF ↗</span></a>
+      </div>
+    </section>
 
-  <section id="source">
-    <h2>Source material <span>As received</span></h2>
-    <p class="sub">The original brief and company material supplied by DS, preserved unaltered.</p>
-    <div class="grid">
-      <a class="card" href="/source/client-aquisit.txt"><div class="idx">DS SUPPLIED</div><div class="ttl">Client Aquisit.txt</div><div class="dsc">The original acquisition source material used to build the yardstick.</div><span class="ext">TXT ↗</span></a>
-      <a class="card" href="/source/dsconspdf/DS_Construction_Company_Profile.pdf"><div class="idx">DS SUPPLIED</div><div class="ttl">Company Profile</div><div class="dsc">Original DS Construction company profile PDF.</div><span class="ext">PDF ↗</span></a>
-      <a class="card" href="/source/dsconspdf/Ds Catalogue.pdf"><div class="idx">DS SUPPLIED</div><div class="ttl">DS Catalogue</div><div class="dsc">Original product catalogue PDF.</div><span class="ext">PDF ↗</span></a>
-    </div>
-  </section>
+  </main>
+</div>
 
-</main>
+<footer><b>DS CONSTRUCTION · DOCUMENT PORTAL</b> · Confidential. Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · Reference: mkt.gabochie.com · Built 03 December 2026 · 21:19 UTC</footer>
 
-<footer><b>DS CONSTRUCTION · ENGAGEMENT WORKSPACE</b> · Confidential. Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · Reference: mkt.gabochie.com · Built 03 December 2026 · 18:56 UTC</footer>
+<script>
+  (function () {
+    var sidebar = document.getElementById("sidebar");
+    var scrim = document.getElementById("scrim");
+    function close() { sidebar.classList.remove("open"); scrim.classList.remove("on"); }
+    document.getElementById("burger").addEventListener("click", function () {
+      var open = sidebar.classList.toggle("open");
+      scrim.classList.toggle("on", open);
+    });
+    scrim.addEventListener("click", close);
+
+    // Sidebar active-state follows the section in view.
+    var links = document.querySelectorAll(".nav-item");
+    var sections = document.querySelectorAll("main section");
+    function setActive(id) {
+      for (var i = 0; i < links.length; i++) {
+        links[i].classList.toggle("active", links[i].getAttribute("data-nav") === id);
+      }
+    }
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener("click", function () { setActive(this.getAttribute("data-nav")); close(); });
+    }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        for (var j = 0; j < entries.length; j++) {
+          if (entries[j].isIntersecting) setActive(entries[j].target.id);
+        }
+      }, { rootMargin: "-30% 0px -60% 0px" });
+      for (var k = 0; k < sections.length; k++) io.observe(sections[k]);
+    }
+  })();
+</script>
 </body>
 </html>
