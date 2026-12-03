@@ -223,6 +223,42 @@
   select.st:focus { outline:none; border-color:var(--gold2); }
   td .inp { min-width:0; }
 
+  /* --------------------------------------------------- embedded viewer */
+  .viewer {
+    position:fixed; top:0; right:0; bottom:0; left:var(--side-w); z-index:60;
+    background:var(--bg);
+    display:flex; flex-direction:column;
+  }
+  .viewer[hidden] { display:none; }
+  .viewer-bar {
+    flex:none; height:54px; display:flex; align-items:center; gap:14px;
+    padding:0 18px; background:var(--side); border-bottom:1px solid var(--line);
+  }
+  .viewer-close {
+    width:34px; height:34px; flex:none; border:1px solid var(--line); border-radius:8px;
+    background:none; color:var(--sand); font-size:15px; cursor:pointer; transition:.15s;
+  }
+  .viewer-close:hover { border-color:var(--bad); color:var(--bad); }
+  .viewer-title {
+    font-family:"Marcellus",serif; font-size:15px; letter-spacing:.03em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .viewer-hint { color:var(--muted); font-size:10.5px; letter-spacing:.08em; white-space:nowrap; }
+  .viewer-ext {
+    margin-left:auto; flex:none; font-size:11px; letter-spacing:.06em; color:var(--gold);
+    text-decoration:none; border:1px solid var(--gold2); border-radius:8px; padding:7px 12px;
+    transition:.15s; white-space:nowrap;
+  }
+  .viewer-ext:hover { background:rgba(220,166,44,.1); }
+  .viewer-frame { flex:1; width:100%; border:0; background:#fff; opacity:0; transition:opacity .2s; }
+  .viewer-frame.on { opacity:1; }
+  .viewer-load {
+    position:absolute; inset:54px 0 0 0; display:flex; align-items:center; justify-content:center;
+    color:var(--muted); font-size:12px; letter-spacing:.2em; text-transform:uppercase;
+    pointer-events:none;
+  }
+  .viewer-load[hidden] { display:none; }
+
   footer { color:var(--muted); font-size:11px; padding:26px 30px 40px; text-align:center; }
 
   /* ---------------------------------------------------- forced pw */
@@ -252,6 +288,7 @@
     .sidebar { transform:translateX(-100%); box-shadow:none; }
     .sidebar.open { transform:translateX(0); box-shadow:0 0 60px rgba(0,0,0,.6); }
     .shell { margin-left:0; }
+    .viewer { left:0; }
     .burger { display:block; }
     .content { padding:22px 18px; }
     .topbar { padding:0 18px; }
@@ -262,7 +299,7 @@
     .scrim.on { opacity:1; pointer-events:auto; }
   }
   @media print {
-    .sidebar,.topbar,.scrim,.pw-overlay { display:none !important; }
+    .sidebar,.topbar,.scrim,.pw-overlay,.viewer { display:none !important; }
     .shell { margin-left:0; } body { background:#fff; color:#000; }
   }
 </style>
@@ -294,6 +331,10 @@
     <button class="nav-item" data-view="december" data-min="staff_admin">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
       December plan
+    </button>
+    <button class="nav-item" data-view="y2027" data-min="staff_admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg>
+      2027 strategy
     </button>
     <button class="nav-item" data-view="internal" data-min="staff_admin">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 17v-6M11 17V6M16 17v-9M21 17v-4"/></svg>
@@ -366,9 +407,10 @@
       </div>
 
       <div class="notice" id="soon" hidden>
-        <b>December plan is live:</b> 31 days of tasks with owner, budget, expected revenue and cashflow
-        timing — open <a href="#/december" style="color:var(--gold)">December plan</a> in the sidebar.
-        The full 2027 month-by-month sales strategy is coming next.
+        <b>Strategy views are live:</b> open
+        <a href="#/december" style="color:var(--gold)">December plan</a> for daily execution and
+        <a href="#/y2027" style="color:var(--gold)">2027 strategy</a> for the full year ahead —
+        both in the sidebar under Strategy.
       </div>
     </section>
 
@@ -394,6 +436,31 @@
           </table>
         </div>
         <div class="msg" id="decMsg"></div>
+      </div>
+    </section>
+
+    <!-- ============================================ 2027 STRATEGY -->
+    <section class="view" data-view="y2027" data-min="staff_admin" hidden>
+      <div class="view-head">
+        <h2>2027 · Month-by-month sales strategy</h2>
+        <p>Twelve months — theme, budget, revenue target and the window the cash lands in.
+           Built from the season calendar, the Year-1 budget tiers and the sales-system KPIs.
+           Super admin can approve or re-edit any month.</p>
+      </div>
+      <div class="stats" id="y27Stats"></div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th><th>Theme</th><th>Key activities</th>
+                <th>Budget</th><th>Revenue target</th><th>Cashflow</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="y27Rows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="msg" id="y27Msg"></div>
       </div>
     </section>
 
@@ -631,18 +698,30 @@
   </div>
 </div>
 
+<div class="viewer" id="viewer" hidden>
+  <div class="viewer-bar">
+    <button class="viewer-close" id="viewerClose" aria-label="Close">✕</button>
+    <span class="viewer-title" id="viewerTitle">Document</span>
+    <span class="viewer-hint">Esc to return to the dashboard</span>
+    <a class="viewer-ext" id="viewerExt" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
+  </div>
+  <div class="viewer-load" id="viewerLoad">Loading…</div>
+  <iframe class="viewer-frame" id="viewerFrame" title="Document viewer"></iframe>
+</div>
+
 <script>
   var USER = /*DS_USER*/null;
   var RANK = { user:1, staff_admin:2, super_admin:3 };
   var LABEL = { user:"User", staff_admin:"Staff admin", super_admin:"Super admin" };
   var TITLES = {
     overview:"Overview", presentation:"Presentation", client:"Client documents",
-    december:"December plan", internal:"Internal strategy", tools:"Tools",
-    source:"Source material", admin:"User management"
+    december:"December plan", y2027:"2027 strategy", internal:"Internal strategy",
+    tools:"Tools", source:"Source material", admin:"User management"
   };
 
   var current = "overview";
   var decLoaded = false, decEditId = null;
+  var monthsLoaded = false, monthEditId = null;
   var DEC_CAT = { prospecting:"Prospecting", proof:"Proof", fulfilment:"Fulfilment", admin:"Admin" };
 
   function visible(section) {
@@ -663,7 +742,9 @@
     }
     document.getElementById("pageTitle").textContent = TITLES[view] || "Dashboard";
     if (location.hash !== "#/" + view) location.hash = "#/" + view;
+    if (typeof closeViewer === "function") closeViewer();
     if (view === "december" && typeof decLoaded !== "undefined" && !decLoaded) loadStrategy();
+    if (view === "y2027" && typeof monthsLoaded !== "undefined" && !monthsLoaded) loadMonths();
     closeSidebar();
     window.scrollTo(0, 0);
   }
@@ -989,6 +1070,169 @@
         loadStrategy();
       }).catch(function () { show(msg, "Network error — try again.", false); });
     }
+  });
+
+  /* ---------------------------------------------------- 2027 strategy */
+  var MONTH_NAMES = ["January","February","March","April","May","June",
+                     "July","August","September","October","November","December"];
+
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso + "T00:00:00");
+    return String(d.getDate()).padStart(2, "0") + " " +
+      d.toLocaleDateString("en-GB", { month: "short" }) +
+      (d.getFullYear() !== 2027 ? " " + d.getFullYear() : "");
+  }
+
+  function renderMonths(j) {
+    var months = j.months || [], t = j.totals || {};
+    var avg = t.count ? (t.revenue_target_ghs || 0) / t.count : 0;
+    document.getElementById("y27Stats").innerHTML =
+      statCard("Budget (year)", ghs(t.budget_ghs)) +
+      statCard("Revenue target", ghs(t.revenue_target_ghs), "gold") +
+      statCard("Average / month", ghs(avg)) +
+      statCard("Approved", ((t.by_status && t.by_status.approved) || 0) + " / " + t.count, "",
+        "the rest are drafts");
+
+    var isSuper = !!USER && USER.role === "super_admin";
+    var html = months.map(function (m) {
+      var num = Number(String(m.month).slice(5, 7)) - 1;
+      var name = MONTH_NAMES[num] || m.month;
+      var acts = String(m.key_activities || "").split("\n").filter(Boolean)
+        .map(function (a) { return "· " + esc(a); }).join("<br>");
+
+      if (monthEditId === m.id) {
+        return '<tr data-id="' + m.id + '">' +
+          "<td><b>" + name + "</b><br><span class=\"muted\">2027</span></td>" +
+          '<td><input class="inp" data-f="theme" style="min-width:190px" value="' + esc(m.theme) + '">' +
+          '<br><input class="inp" data-f="summary" style="min-width:230px;margin-top:6px" value="' + esc(m.summary || "") + '"></td>' +
+          '<td><textarea class="inp" data-f="key_activities" rows="5" style="min-width:260px">' + esc(m.key_activities || "") + '</textarea></td>' +
+          '<td><input class="inp" data-f="budget_ghs" type="number" min="0" step="500" style="width:105px" value="' + (m.budget_ghs || 0) + '"></td>' +
+          '<td><input class="inp" data-f="revenue_target_ghs" type="number" min="0" step="5000" style="width:120px" value="' + (m.revenue_target_ghs || 0) + '"></td>' +
+          '<td><input class="inp" data-f="cashflow_start" type="date" style="width:150px" value="' + (m.cashflow_start || "") + '">' +
+          '<br><input class="inp" data-f="cashflow_end" type="date" style="width:150px;margin-top:6px" value="' + (m.cashflow_end || "") + '"></td>' +
+          '<td><div class="actions"><button class="btn primary" data-y27="save" data-id="' + m.id + '">Save</button>' +
+          '<button class="btn" data-y27="cancel">Cancel</button></div></td></tr>';
+      }
+
+      var statusTag = m.status === "approved"
+        ? '<span class="tag ok">Approved</span>'
+        : '<span class="tag">Draft</span>';
+      var acts2 = isSuper
+        ? '<button class="btn" data-y27="' + (m.status === "approved" ? "draft" : "approve") +
+          '" data-id="' + m.id + '">' + (m.status === "approved" ? "Move to draft" : "Approve") + '</button>' +
+          '<button class="btn" data-y27="edit" data-id="' + m.id + '">Edit</button>'
+        : "";
+      return "<tr>" +
+        '<td><b>' + name + "</b><br><span class=\"muted\">2027</span></td>" +
+        "<td><b>" + esc(m.theme) + "</b>" +
+        (m.summary ? '<br><span class="muted">' + esc(m.summary) + "</span>" : "") + "</td>" +
+        '<td style="font-size:12.5px;color:var(--sand);line-height:1.7">' + (acts || "—") + "</td>" +
+        "<td>" + ghs(m.budget_ghs) + "</td>" +
+        '<td style="color:var(--gold)">' + ghs(m.revenue_target_ghs) + "</td>" +
+        "<td>" + fmtDate(m.cashflow_start) + " → " + fmtDate(m.cashflow_end) + "</td>" +
+        '<td><div class="actions">' + statusTag + acts2 + "</div></td></tr>";
+    }).join("");
+    document.getElementById("y27Rows").innerHTML =
+      html || '<tr><td colspan="7" class="muted">No strategy seeded yet.</td></tr>';
+  }
+
+  function loadMonths() {
+    api("/api/strategy/months").then(function (x) {
+      if (!x.ok) {
+        show(document.getElementById("y27Msg"), esc((x.j && x.j.error) || "Failed to load the strategy."), false);
+        return;
+      }
+      renderMonths(x.j);
+      monthsLoaded = true;
+    }).catch(function () {
+      show(document.getElementById("y27Msg"), "Network error — try again.", false);
+    });
+  }
+
+  document.getElementById("y27Rows").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-y27]");
+    if (!btn) return;
+    var msg = document.getElementById("y27Msg");
+    var act = btn.getAttribute("data-y27");
+    var id = Number(btn.getAttribute("data-id"));
+
+    if (act === "edit") { monthEditId = id; loadMonths(); return; }
+    if (act === "cancel") { monthEditId = null; hide(msg); loadMonths(); return; }
+
+    if (act === "approve" || act === "draft") {
+      api("/api/strategy/months", {
+        method: "POST", body: JSON.stringify({ action: "status", id: id, status: act === "approve" ? "approved" : "draft" })
+      }).then(function (x) {
+        if (!x.ok) { show(msg, esc((x.j && x.j.error) || "Failed."), false); return; }
+        hide(msg);
+        loadMonths();
+      }).catch(function () { show(msg, "Network error — try again.", false); });
+      return;
+    }
+
+    if (act === "save") {
+      var tr = btn.closest("tr");
+      var val = function (f) { var el = tr.querySelector('[data-f="' + f + '"]'); return el ? el.value : ""; };
+      var body = {
+        action: "update", id: id,
+        theme: val("theme"), summary: val("summary"), key_activities: val("key_activities"),
+        budget_ghs: Number(val("budget_ghs")), revenue_target_ghs: Number(val("revenue_target_ghs")),
+        cashflow_start: val("cashflow_start") || null, cashflow_end: val("cashflow_end") || null
+      };
+      api("/api/strategy/months", { method: "POST", body: JSON.stringify(body) }).then(function (x) {
+        if (!x.ok) { show(msg, esc((x.j && x.j.error) || "Failed to save."), false); return; }
+        monthEditId = null;
+        hide(msg);
+        loadMonths();
+      }).catch(function () { show(msg, "Network error — try again.", false); });
+    }
+  });
+
+  /* ---------------------------------------------------- embedded viewer */
+  var viewerEl = document.getElementById("viewer");
+
+  function openViewer(url, title) {
+    document.getElementById("viewerTitle").textContent = title || url;
+    document.getElementById("viewerExt").href = url;
+    var frame = document.getElementById("viewerFrame");
+    document.getElementById("viewerLoad").hidden = false;
+    frame.classList.remove("on");
+    frame.src = url;
+    viewerEl.hidden = false;
+    document.getElementById("viewerClose").focus();
+  }
+
+  function closeViewer() {
+    if (!viewerEl || viewerEl.hidden) return;
+    viewerEl.hidden = true;
+    var frame = document.getElementById("viewerFrame");
+    frame.classList.remove("on");
+    frame.src = "about:blank";
+  }
+
+  document.getElementById("viewerFrame").addEventListener("load", function () {
+    document.getElementById("viewerLoad").hidden = true;
+    this.classList.add("on");
+  });
+  document.getElementById("viewerClose").addEventListener("click", closeViewer);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !viewerEl.hidden) closeViewer();
+  });
+
+  // Every internal link inside the dashboard opens in the embedded viewer —
+  // modifier-clicks, downloads and /logout keep their normal behaviour.
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest("a[href]");
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+    var href = a.getAttribute("href") || "";
+    if (href.charAt(0) !== "/" || href === "/logout") return;
+    e.preventDefault();
+    var ttl = a.querySelector(".ttl");
+    var title = ttl ? ttl.textContent.trim()
+      : (a.textContent || "").trim().replace(/\s+/g, " ").slice(0, 90);
+    openViewer(href, title);
   });
 </script>
 </body>

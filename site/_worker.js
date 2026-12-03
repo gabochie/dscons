@@ -526,6 +526,71 @@ async function apiStrategy(request, env, user) {
   const db = env.dscons_db;
   const url = new URL(request.url);
 
+  /* --------------------------------------------------- 2027 monthly plan */
+  if (url.pathname === "/api/strategy/months") {
+    if (request.method === "GET") {
+      const rows = await db.prepare("SELECT * FROM strategy_months ORDER BY month").all();
+      const months = rows.results || [];
+      const totals = {
+        count: months.length,
+        budget_ghs: 0,
+        revenue_target_ghs: 0,
+        by_status: { draft: 0, approved: 0 },
+      };
+      for (const m of months) {
+        totals.budget_ghs += Number(m.budget_ghs) || 0;
+        totals.revenue_target_ghs += Number(m.revenue_target_ghs) || 0;
+        totals.by_status[m.status] = (totals.by_status[m.status] || 0) + 1;
+      }
+      return json({ months, totals });
+    }
+    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+
+    const body = await readJson(request);
+    const id = Number(body.id);
+    if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid month id." }, 400);
+    const target = await db.prepare("SELECT * FROM strategy_months WHERE id = ?").bind(id).first();
+    if (!target) return json({ error: "Month not found." }, 404);
+
+    // Approving or editing the yearly strategy is super-admin only.
+    if (user.role !== "super_admin") return json({ error: "Forbidden." }, 403);
+    const action = String(body.action || "");
+
+    if (action === "status") {
+      const status = String(body.status || "");
+      if (!["draft", "approved"].includes(status)) return json({ error: "Invalid status." }, 400);
+      await db.prepare("UPDATE strategy_months SET status = ? WHERE id = ?").bind(status, id).run();
+      return json({ ok: true });
+    }
+    if (action === "update") {
+      const theme = String(body.theme ?? target.theme).trim();
+      const summary = String(body.summary ?? target.summary);
+      const budget = Number(body.budget_ghs ?? target.budget_ghs);
+      const revenue = Number(body.revenue_target_ghs ?? target.revenue_target_ghs);
+      const start = body.cashflow_start ? String(body.cashflow_start) : null;
+      const end = body.cashflow_end ? String(body.cashflow_end) : null;
+      const activities = String(body.key_activities ?? target.key_activities);
+      const dateOk = (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
+      if (!theme) return json({ error: "Theme is required." }, 400);
+      if (!Number.isFinite(budget) || budget < 0 || !Number.isFinite(revenue) || revenue < 0) {
+        return json({ error: "Budget and revenue must be positive numbers." }, 400);
+      }
+      if (!dateOk(start) || !dateOk(end)) return json({ error: "Dates must be YYYY-MM-DD." }, 400);
+      await db
+        .prepare(
+          `UPDATE strategy_months
+              SET theme = ?, summary = ?, budget_ghs = ?, revenue_target_ghs = ?,
+                  cashflow_start = ?, cashflow_end = ?, key_activities = ?
+            WHERE id = ?`,
+        )
+        .bind(theme, summary, budget, revenue, start, end, activities, id)
+        .run();
+      return json({ ok: true });
+    }
+    return json({ error: "Unknown action." }, 400);
+  }
+
+  /* -------------------------------------------------- December daily plan */
   if (request.method === "GET" && url.pathname === "/api/strategy/days") {
     const rows = await db
       .prepare("SELECT * FROM strategy_days ORDER BY day_date, sort_order")
