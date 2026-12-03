@@ -18,13 +18,30 @@
     background-image:radial-gradient(circle at 78% 12%, rgba(220,166,44,.12), transparent 42%), linear-gradient(140deg,#080c11,#141d27 60%,#0a0e13);
     display:flex; align-items:center; justify-content:center; padding:24px;
   }
-  .shell { width:100%; max-width:440px; }
-  .mark { width:46px; height:46px; border:1px solid var(--gold); color:var(--gold); display:flex; align-items:center; justify-content:center; font:700 16px/1 Georgia,serif; transform:skew(-8deg); margin-bottom:26px; }
+  /* Permanent entrance image behind the login form — the splash intro fades into this. */
+  .page-bg {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:url("/assets/images/new vision illustrations/web_ds-construction-headquarters-in-ghana.jpg");
+    background-size:cover; background-position:center 62%;
+  }
+  .page-bg::after {
+    content:""; position:absolute; inset:0; opacity:.5;
+    background:
+      radial-gradient(ellipse 60% 55% at 50% 50%, rgba(8,12,17,.45), transparent 70%),
+      linear-gradient(180deg, rgba(8,12,17,.68) 0%, rgba(8,12,17,.58) 45%, rgba(8,12,17,.84) 100%);
+  }
+  /* Keeps the headline legible over the brighter parts of the photo. */
+  .shell h1, .shell p, .shell .kicker { text-shadow:0 2px 18px rgba(8,12,17,.75); }
+  .shell .kicker { text-shadow:0 1px 3px rgba(8,12,17,.95), 0 0 16px rgba(8,12,17,.9); }
+  .shell .foot { color:#cfc8b8; text-shadow:0 1px 4px rgba(8,12,17,.95), 0 0 14px rgba(8,12,17,.9); }
+  .shell { position:relative; z-index:1; }
+  .shell { position:relative; z-index:1; width:100%; max-width:440px; }
+  .mark { width:46px; height:46px; border:1px solid var(--gold); color:var(--gold); display:flex; align-items:center; justify-content:center; font:700 16px/1 Georgia,serif; transform:skew(-8deg); margin-bottom:26px; background:rgba(13,18,24,.55); }
   .kicker { font-size:10px; letter-spacing:.32em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
   h1 { font:700 clamp(30px,6vw,44px)/1.1 Georgia,"Times New Roman",serif; letter-spacing:-.01em; }
   .rule { width:52px; height:2px; background:var(--gold); margin:20px 0; }
   p { color:var(--sand); font-size:14px; line-height:1.65; max-width:42ch; }
-  .card { margin-top:30px; background:rgba(255,255,255,.035); border:1px solid #2b3541; padding:26px; }
+  .card { margin-top:30px; background:rgba(10,14,19,.78); border:1px solid #2b3541; padding:26px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
   label { display:block; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold2); margin-bottom:9px; }
   input[type=password] {
     width:100%; padding:13px 14px; background:#0a0e13; color:var(--ivory);
@@ -85,11 +102,13 @@
     .splash-hint { animation:none; }
     .splash { transition-duration:.2s; }
   }
-  @media print { .splash { display:none !important; } }
+  @media print { .splash,.page-bg { display:none !important; } body { background:#fff !important; } }
   html.splash-skip .splash { display:none; }
 </style>
 </head>
 <body>
+
+<div class="page-bg" aria-hidden="true"></div>
 
 <div class="splash" id="splash" role="presentation" aria-hidden="true">
   <div class="splash-img"></div>
