@@ -9,231 +9,569 @@
 <style>
   @font-face { font-family:"Playfair"; src:url(/assets/fonts/PlayfairDisplay.ttf); }
   @font-face { font-family:"Marcellus"; src:url(/assets/fonts/Marcellus-Regular.ttf); }
-  :root { --ink:#0d1218; --panel:#121922; --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a;
-          --sand:#a8a094; --muted:#6d7680; --line:#2b3541; }
+  :root {
+    --bg:#0b0f14; --side:#080b0f; --panel:#121922; --panel2:#161e29;
+    --ivory:#f4efe2; --gold:#dca62c; --gold2:#b78b2a;
+    --sand:#a8a094; --muted:#7d868f; --line:#232c37;
+    --ok:#7fc99a; --bad:#e8846b; --info:#8fb4dd;
+    --side-w:252px;
+  }
   * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
   body {
-    font-family:"Segoe UI",Arial,sans-serif; color:var(--ivory); background:var(--ink);
-    background-image:radial-gradient(circle at 82% -10%, rgba(220,166,44,.10), transparent 45%),
-                     linear-gradient(160deg,#080c11,#111923 55%,#0a0e13);
-    min-height:100vh;
+    font-family:"Segoe UI",Arial,sans-serif; color:var(--ivory); background:var(--bg);
+    -webkit-font-smoothing:antialiased;
   }
-  .top {
-    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
-    padding:18px 5vw; border-bottom:1px solid var(--line); background:rgba(8,12,17,.7);
-    backdrop-filter:blur(6px); position:sticky; top:0; z-index:10;
+  a { color:inherit; }
+  button, input, select { font-family:inherit; }
+
+  /* ---------------------------------------------------------- sidebar */
+  .sidebar {
+    position:fixed; inset:0 auto 0 0; width:var(--side-w); z-index:40;
+    background:var(--side); border-right:1px solid var(--line);
+    display:flex; flex-direction:column;
+    transition:transform .25s ease;
   }
-  .brand { display:flex; align-items:center; gap:14px; }
+  .brand {
+    display:flex; align-items:center; gap:12px;
+    padding:20px 20px 18px; border-bottom:1px solid var(--line);
+  }
   .mark {
-    width:42px; height:42px; border:1px solid var(--gold); color:var(--gold);
+    width:38px; height:38px; flex:none; border:1px solid var(--gold); color:var(--gold);
     display:flex; align-items:center; justify-content:center;
-    font:700 15px/1 Georgia,serif; transform:skew(-8deg); background:rgba(13,18,24,.55);
+    font:700 14px/1 Georgia,serif; transform:skew(-8deg); background:rgba(220,166,44,.06);
   }
-  .brand b { font-family:"Marcellus",serif; letter-spacing:.16em; font-size:15px; font-weight:400; }
-  .brand small { display:block; color:var(--muted); font-size:9px; letter-spacing:.24em; text-transform:uppercase; margin-top:2px; }
-  .who { display:flex; align-items:center; gap:14px; font-size:13px; color:var(--sand); }
-  .who .role {
-    font-size:10px; letter-spacing:.14em; text-transform:uppercase;
-    border:1px solid var(--gold2); color:var(--gold); padding:3px 9px; border-radius:999px;
+  .brand b { display:block; font-family:"Marcellus",serif; font-weight:400;
+    font-size:14px; letter-spacing:.14em; }
+  .brand small { display:block; color:var(--muted); font-size:8.5px;
+    letter-spacing:.22em; text-transform:uppercase; margin-top:3px; }
+
+  .nav { flex:1; overflow-y:auto; padding:14px 12px; }
+  .nav-label {
+    font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted);
+    padding:14px 10px 7px;
   }
-  .who a { color:var(--muted); text-decoration:none; font-size:12px; }
-  .who a:hover { color:var(--gold); }
-  main { max-width:1080px; margin:0 auto; padding:40px 5vw 80px; }
-  .hello h1 { font:400 clamp(26px,4vw,38px)/1.15 "Playfair",serif; margin-bottom:8px; }
-  .hello p { color:var(--sand); font-size:15px; max-width:640px; }
-  .sect { margin-top:44px; }
-  .sect > h2 {
-    font:400 21px/1.2 "Marcellus",serif; letter-spacing:.04em;
-    display:flex; align-items:baseline; gap:12px; margin-bottom:6px;
-    border-bottom:1px solid var(--line); padding-bottom:10px;
+  .nav-item {
+    display:flex; align-items:center; gap:11px; width:100%;
+    padding:10px 12px; margin-bottom:3px; border:0; background:none;
+    color:var(--sand); font-size:13.5px; text-align:left; text-decoration:none;
+    border-radius:8px; cursor:pointer; position:relative; transition:.15s;
   }
-  .sect > h2 span { font:400 10px/1 "Segoe UI",Arial,sans-serif; letter-spacing:.2em;
-    text-transform:uppercase; color:var(--muted); }
-  .sect > h2 span.conf { color:var(--gold2); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; margin-top:16px; }
+  .nav-item svg { width:17px; height:17px; flex:none; opacity:.75; }
+  .nav-item:hover { background:rgba(255,255,255,.04); color:var(--ivory); }
+  .nav-item.active {
+    background:linear-gradient(90deg, rgba(220,166,44,.14), rgba(220,166,44,.03));
+    color:var(--gold);
+  }
+  .nav-item.active::before {
+    content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px;
+    background:var(--gold); border-radius:0 3px 3px 0;
+  }
+  .nav-item.active svg { opacity:1; }
+  .nav-item .lock { margin-left:auto; font-size:9px; color:var(--muted); }
+
+  .user-card {
+    border-top:1px solid var(--line); padding:14px 16px;
+    display:flex; align-items:center; gap:11px;
+  }
+  .avatar {
+    width:34px; height:34px; flex:none; border-radius:50%;
+    background:linear-gradient(135deg,#2a3440,#1a222c); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font:700 12px/1 "Marcellus",serif; color:var(--gold); letter-spacing:.05em;
+  }
+  .user-meta { min-width:0; flex:1; }
+  .user-meta .nm { font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .user-meta .rl { font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold2); margin-top:2px; }
+  .signout {
+    color:var(--muted); font-size:11px; text-decoration:none; padding:6px 8px;
+    border-radius:6px; transition:.15s; white-space:nowrap;
+  }
+  .signout:hover { color:var(--bad); background:rgba(232,132,107,.08); }
+
+  /* ------------------------------------------------------------ main */
+  .shell { margin-left:var(--side-w); min-height:100%; display:flex; flex-direction:column; }
+  .topbar {
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; gap:14px;
+    padding:0 30px; height:62px; flex:none;
+    background:rgba(11,15,20,.85); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar h1 { font:400 19px/1 "Marcellus",serif; letter-spacing:.03em; }
+  .topbar .crumb { color:var(--muted); font-size:12px; }
+  .topbar .right { margin-left:auto; display:flex; align-items:center; gap:12px; }
+  .role-pill {
+    font-size:9.5px; letter-spacing:.14em; text-transform:uppercase;
+    border:1px solid var(--gold2); color:var(--gold); padding:4px 10px; border-radius:999px;
+  }
+  .burger {
+    display:none; background:none; border:1px solid var(--line); border-radius:8px;
+    color:var(--sand); width:36px; height:36px; cursor:pointer; font-size:16px;
+  }
+  .content { flex:1; padding:30px; max-width:1180px; width:100%; }
+
+  /* ---------------------------------------------------------- views */
+  .view[hidden] { display:none; }
+  .view-head { margin-bottom:24px; }
+  .view-head h2 { font:400 clamp(24px,3vw,32px)/1.15 "Playfair",serif; margin-bottom:7px; }
+  .view-head p { color:var(--sand); font-size:14.5px; max-width:680px; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:15px; }
   a.card {
     display:block; background:var(--panel); border:1px solid var(--line);
-    padding:18px; text-decoration:none; color:var(--ivory); transition:.18s;
-    position:relative;
+    padding:20px; text-decoration:none; color:var(--ivory);
+    border-radius:12px; transition:.18s; position:relative; overflow:hidden;
   }
-  a.card:hover { border-color:var(--gold2); transform:translateY(-2px); }
-  a.card .idx { font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold2); margin-bottom:8px; }
-  a.card .ttl { font-family:"Marcellus",serif; font-size:16px; margin-bottom:6px; }
-  a.card .dsc { font-size:12.5px; color:var(--sand); line-height:1.55; }
-  a.card .ext { position:absolute; top:16px; right:16px; font-size:10px; color:var(--muted); }
+  a.card::after {
+    content:""; position:absolute; inset:0 0 auto 0; height:2px;
+    background:linear-gradient(90deg,var(--gold),transparent); opacity:0; transition:.18s;
+  }
+  a.card:hover { border-color:#3a4653; transform:translateY(-3px);
+    box-shadow:0 12px 30px rgba(0,0,0,.35); }
+  a.card:hover::after { opacity:1; }
+  a.card .idx { font-size:9px; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--gold2); margin-bottom:9px; }
+  a.card .ttl { font-family:"Marcellus",serif; font-size:16.5px; margin-bottom:7px; }
+  a.card .dsc { font-size:12.5px; color:var(--sand); line-height:1.6; }
+  a.card .ext { position:absolute; top:18px; right:18px; font-size:10px; color:var(--muted); }
+
+  .quick { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:15px; margin-bottom:26px; }
+  .quick a {
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:18px 20px; text-decoration:none; transition:.18s;
+    display:flex; align-items:center; gap:14px;
+  }
+  .quick a:hover { border-color:var(--gold2); transform:translateY(-2px); }
+  .quick .qi {
+    width:40px; height:40px; flex:none; border-radius:10px;
+    background:rgba(220,166,44,.1); border:1px solid rgba(220,166,44,.25);
+    display:flex; align-items:center; justify-content:center; color:var(--gold);
+  }
+  .quick .qi svg { width:18px; height:18px; }
+  .quick b { display:block; font-size:13.5px; font-weight:600; }
+  .quick span { display:block; font-size:11.5px; color:var(--muted); margin-top:2px; }
+
   .notice {
-    margin-top:34px; border:1px solid var(--gold2); background:rgba(220,166,44,.07);
-    padding:18px 22px; font-size:14px; color:var(--sand);
+    margin-top:30px; border:1px solid rgba(220,166,44,.35);
+    background:linear-gradient(135deg, rgba(220,166,44,.08), rgba(220,166,44,.02));
+    padding:20px 24px; font-size:14px; color:var(--sand); border-radius:12px;
   }
   .notice b { color:var(--gold); }
-  footer { text-align:center; color:var(--muted); font-size:11px; padding:26px 5vw 40px; border-top:1px solid var(--line); }
+
+  .sect-title {
+    font:400 17px/1.2 "Marcellus",serif; letter-spacing:.03em;
+    margin:34px 0 15px; padding-bottom:11px; border-bottom:1px solid var(--line);
+    display:flex; align-items:baseline; gap:12px;
+  }
+  .sect-title:first-child { margin-top:0; }
+  .sect-title span { font:400 9.5px/1 "Segoe UI",Arial,sans-serif; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--muted); }
+  .sect-title span.conf { color:var(--gold2); }
+
+  /* -------------------------------------------------------- admin */
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:22px; margin-bottom:22px; }
+  .panel h3 { font:400 16.5px/1.2 "Marcellus",serif; margin-bottom:16px; letter-spacing:.03em; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; min-width:720px; }
+  th { text-align:left; font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--muted); padding:9px 10px; border-bottom:1px solid var(--line); font-weight:600; }
+  td { padding:12px 10px; border-bottom:1px solid rgba(35,44,55,.7); vertical-align:middle; }
+  tr:last-child td { border-bottom:0; }
+  .tag { font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; padding:3px 9px;
+    border:1px solid var(--line); border-radius:999px; color:var(--sand); white-space:nowrap; }
+  .tag.super_admin { border-color:var(--gold); color:var(--gold); }
+  .tag.staff_admin { border-color:#45617f; color:var(--info); }
+  .tag.disabled { border-color:#7a4237; color:var(--bad); }
+  .tag.ok { border-color:#38684a; color:var(--ok); }
+  select, .inp {
+    background:#0a0e13; border:1px solid var(--line); color:var(--ivory);
+    padding:9px 11px; font-size:13px; border-radius:8px;
+  }
+  select:focus, .inp:focus { outline:none; border-color:var(--gold2); }
+  .btn {
+    background:transparent; border:1px solid var(--line); color:var(--sand);
+    padding:8px 13px; font-size:11.5px; letter-spacing:.04em; cursor:pointer;
+    border-radius:8px; transition:.15s; white-space:nowrap;
+  }
+  .btn:hover { border-color:var(--gold2); color:var(--gold); }
+  .btn.primary { background:var(--gold); border-color:var(--gold); color:#14100a; font-weight:700; }
+  .btn.primary:hover { background:var(--gold2); color:#14100a; }
+  .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
+  .form-grid label { display:block; font-size:9.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:7px; }
+  .form-grid .inp, .form-grid select { width:100%; }
+  .msg { margin-top:15px; font-size:13.5px; padding:13px 16px; border-radius:9px;
+    border:1px solid var(--line); display:none; }
+  .msg.err { display:block; border-color:#7a4237; color:var(--bad); background:rgba(122,66,55,.12); }
+  .msg.ok { display:block; border-color:#38684a; color:var(--ok); background:rgba(56,104,74,.12); }
+  .msg .pw { font-family:Consolas,monospace; color:var(--gold); word-break:break-all; }
+  .muted { color:var(--muted); font-size:12px; }
+  .actions { display:flex; gap:7px; flex-wrap:wrap; }
+
+  footer { color:var(--muted); font-size:11px; padding:26px 30px 40px; text-align:center; }
+
+  /* ---------------------------------------------------- forced pw */
   .pw-overlay {
-    position:fixed; inset:0; background:rgba(5,8,11,.92); z-index:100;
+    position:fixed; inset:0; background:rgba(5,8,11,.93); z-index:100;
     display:none; align-items:center; justify-content:center; padding:24px;
   }
   .pw-overlay.on { display:flex; }
-  .pw-box { width:100%; max-width:420px; background:var(--panel); border:1px solid var(--gold2); padding:30px; }
-  .pw-box h3 { font:400 22px/1.2 "Playfair",serif; margin-bottom:8px; }
-  .pw-box p { font-size:13px; color:var(--sand); margin-bottom:18px; }
-  .pw-box label { display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:12px 0 5px; }
-  .pw-box input {
-    width:100%; padding:11px 13px; background:#0a0e13; border:1px solid var(--line);
-    color:var(--ivory); font-size:14px;
-  }
+  .pw-box { width:100%; max-width:430px; background:var(--panel);
+    border:1px solid var(--gold2); border-radius:14px; padding:32px; }
+  .pw-box h3 { font:400 23px/1.2 "Playfair",serif; margin-bottom:8px; }
+  .pw-box p { font-size:13px; color:var(--sand); margin-bottom:16px; }
+  .pw-box label { display:block; font-size:9.5px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--muted); margin:13px 0 6px; }
+  .pw-box input { width:100%; padding:11px 13px; background:#0a0e13;
+    border:1px solid var(--line); color:var(--ivory); font-size:14px; border-radius:8px; }
   .pw-box input:focus { outline:none; border-color:var(--gold2); }
-  .pw-box button {
-    width:100%; margin-top:20px; padding:12px; background:var(--gold); border:0;
-    color:#14100a; font:700 13px/1 "Segoe UI",Arial,sans-serif; letter-spacing:.08em; cursor:pointer;
+  .pw-box button { width:100%; margin-top:20px; padding:13px; background:var(--gold);
+    border:0; color:#14100a; font:700 13px/1 "Segoe UI",Arial,sans-serif;
+    letter-spacing:.06em; cursor:pointer; border-radius:9px; }
+  .pw-box .error { color:var(--bad); font-size:13px; margin-top:12px; }
+
+  .scrim { display:none; }
+
+  /* ---------------------------------------------------- responsive */
+  @media (max-width:900px) {
+    .sidebar { transform:translateX(-100%); box-shadow:none; }
+    .sidebar.open { transform:translateX(0); box-shadow:0 0 60px rgba(0,0,0,.6); }
+    .shell { margin-left:0; }
+    .burger { display:block; }
+    .content { padding:22px 18px; }
+    .topbar { padding:0 18px; }
+    .scrim {
+      display:block; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:35;
+      opacity:0; pointer-events:none; transition:.25s;
+    }
+    .scrim.on { opacity:1; pointer-events:auto; }
   }
-  .pw-box .error { color:#e8846b; font-size:13px; margin-top:12px; }
-  @media print { .top, footer, .pw-overlay { display:none; } body { background:#fff; color:#000; } }
+  @media print {
+    .sidebar,.topbar,.scrim,.pw-overlay { display:none !important; }
+    .shell { margin-left:0; } body { background:#fff; color:#000; }
+  }
 </style>
 </head>
 <body>
 
-<div class="top">
+<aside class="sidebar" id="sidebar">
   <div class="brand">
     <div class="mark">DS</div>
     <div><b>DS CONSTRUCTION</b><small>Engagement workspace</small></div>
   </div>
-  <div class="who">
-    <span id="uname">…</span>
-    <span class="role" id="urole" hidden></span>
-    <a href="/logout">Sign out</a>
+
+  <nav class="nav" id="nav">
+    <div class="nav-label">Workspace</div>
+    <button class="nav-item active" data-view="overview" data-min="user">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+      Overview
+    </button>
+    <button class="nav-item" data-view="presentation" data-min="user">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.2l5 2.3-5 2.3z"/><path d="M8 21h8"/></svg>
+      Presentation
+    </button>
+    <button class="nav-item" data-view="client" data-min="user">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>
+      Client documents
+    </button>
+
+    <div class="nav-label" data-min="staff_admin">Strategy</div>
+    <button class="nav-item" data-view="internal" data-min="staff_admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 17v-6M11 17V6M16 17v-9M21 17v-4"/></svg>
+      Internal strategy
+    </button>
+    <button class="nav-item" data-view="tools" data-min="staff_admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+      Tools
+    </button>
+    <button class="nav-item" data-view="source" data-min="staff_admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+      Source material
+    </button>
+
+    <div class="nav-label" data-min="super_admin">Administration</div>
+    <button class="nav-item" data-view="admin" data-min="super_admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><path d="M16.2 5.6a3.2 3.2 0 010 5.6"/><path d="M18.5 20c0-2.1-.7-3.8-1.9-5"/></svg>
+      User management
+    </button>
+  </nav>
+
+  <div class="user-card">
+    <div class="avatar" id="uavatar">DS</div>
+    <div class="user-meta">
+      <div class="nm" id="uname">…</div>
+      <div class="rl" id="urole">Member</div>
+    </div>
+    <a class="signout" href="/logout">Sign out</a>
   </div>
+</aside>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="shell">
+  <header class="topbar">
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+    <h1 id="pageTitle">Overview</h1>
+    <span class="crumb" id="crumb">ds.gabochie.com</span>
+    <div class="right"><span class="role-pill" id="rolePill" hidden></span></div>
+  </header>
+
+  <div class="content">
+
+    <!-- ================================================= OVERVIEW -->
+    <section class="view" data-view="overview" data-min="user">
+      <div class="view-head">
+        <h2 id="greet">Welcome back.</h2>
+        <p id="subline">Everything prepared for this engagement, in one place.</p>
+      </div>
+
+      <div class="quick" id="quick"></div>
+
+      <div class="grid">
+        <a class="card" href="/presentation/">
+          <div class="idx">Deck · 14 slides</div>
+          <div class="ttl">Client Presentation</div>
+          <div class="dsc">The real question, the seven gaps, three ways forward and the 90-day sprint.</div>
+          <span class="ext">▶</span>
+        </a>
+        <a class="card" href="/documents/client/00-simple-decision-guide-elite.html">
+          <div class="idx">00 · Read first</div>
+          <div class="ttl">Simple Decision Guide</div>
+          <div class="dsc">Three doors in plain language — the cover for the whole engagement.</div>
+        </a>
+        <a class="card" href="/documents/client/01-winning-offer-proposal.html">
+          <div class="idx">01</div>
+          <div class="ttl">Winning Offer Proposal</div>
+          <div class="dsc">Four options including the recommended private legacy-led partnership.</div>
+        </a>
+      </div>
+
+      <div class="notice" id="soon" hidden>
+        <b>Coming next:</b> the December daily plan (tasks · budget · revenue · cashflow timing) and the
+        full 2027 month-by-month sales strategy will appear here.
+      </div>
+    </section>
+
+    <!-- =========================================== PRESENTATION -->
+    <section class="view" data-view="presentation" data-min="user" hidden>
+      <div class="view-head">
+        <h2>Presentation</h2>
+        <p>The slide deck shown in this workspace, plus the read-first cover document.</p>
+      </div>
+      <div class="grid">
+        <a class="card" href="/presentation/">
+          <div class="idx">Deck · 14 slides</div>
+          <div class="ttl">Client Presentation</div>
+          <div class="dsc">The real question, the seven gaps, three ways forward and the 90-day sprint.</div>
+          <span class="ext">▶ Open</span>
+        </a>
+        <a class="card" href="/documents/client/00-simple-decision-guide-elite.html">
+          <div class="idx">00 · Read first</div>
+          <div class="ttl">Simple Decision Guide</div>
+          <div class="dsc">Three doors in plain language — no jargon.</div>
+        </a>
+        <a class="card" href="/documents/client/00-simple-decision-guide-elite.pdf">
+          <div class="idx">Print copy</div>
+          <div class="ttl">Decision Guide · PDF</div>
+          <div class="dsc">Send-ready A4 meeting and print copy.</div>
+          <span class="ext">PDF</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ======================================== CLIENT DOCS -->
+    <section class="view" data-view="client" data-min="user" hidden>
+      <div class="view-head">
+        <h2>Client documents</h2>
+        <p>For DS · show or send. Every document is presentation-ready.</p>
+      </div>
+      <div class="grid">
+        <a class="card" href="/documents/client/01-winning-offer-proposal.html">
+          <div class="idx">01</div><div class="ttl">Winning Offer Proposal</div>
+          <div class="dsc">Four options including the recommended private legacy-led partnership.</div>
+        </a>
+        <a class="card" href="/documents/client/02-audit-summary-giveaway.html">
+          <div class="idx">02</div><div class="ttl">Audit Summary</div>
+          <div class="dsc">Sanitised, kept by DS regardless of the decision. The trust asset.</div>
+        </a>
+        <a class="card" href="/documents/client/03-30-day-non-negotiable-foundations.html">
+          <div class="idx">03</div><div class="ttl">30-Day Non-Negotiables</div>
+          <div class="dsc">Owners, deadlines and direct costs for the first 30 days.</div>
+        </a>
+        <a class="card" href="/documents/client/04-option-d-private-pipeline-agreement.html">
+          <div class="idx">04 · Signature</div><div class="ttl">Option D Agreement</div>
+          <div class="dsc">Qualified-invitation definition, monthly guarantee and fee mechanics.</div>
+        </a>
+        <a class="card" href="/documents/client/05-heritage-portfolio-sample-elite.html">
+          <div class="idx">05 · Free proof</div><div class="ttl">Heritage Portfolio</div>
+          <div class="dsc">The brand-led sample built from DS's own iconic projects.</div>
+        </a>
+        <a class="card" href="/documents/client/06-client-presentation.html">
+          <div class="idx">06 · This deck</div><div class="ttl">Client Presentation · HTML</div>
+          <div class="dsc">The same deck, also available as a standalone page.</div>
+        </a>
+        <a class="card" href="/documents/client/00-simple-decision-guide-elite.pdf">
+          <div class="idx">Print copy</div><div class="ttl">Decision Guide · PDF</div>
+          <div class="dsc">Send-ready A4 meeting copy addressed to Daniel Sogbodjor.</div><span class="ext">PDF</span>
+        </a>
+        <a class="card" href="/documents/client/05-heritage-portfolio-sample-elite.pdf">
+          <div class="idx">Print copy</div><div class="ttl">Heritage Portfolio · PDF</div>
+          <div class="dsc">Send-ready 15-page A4 edition for Door 1.</div><span class="ext">PDF</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ====================================== INTERNAL STRATEGY -->
+    <section class="view" data-view="internal" data-min="staff_admin" hidden>
+      <div class="view-head">
+        <h2>Internal strategy</h2>
+        <p>Confidential · consultant &amp; DS leadership. Not for external circulation.</p>
+      </div>
+      <div class="grid">
+        <a class="card" href="/documents/internal/10-strategic-diagnosis-and-transformation-roadmap.html">
+          <div class="idx">10</div><div class="ttl">Strategic Diagnosis &amp; Roadmap</div>
+          <div class="dsc">The seven gaps and the transformation pillars.</div>
+        </a>
+        <a class="card" href="/documents/internal/13-emergency-sales-strategy.html">
+          <div class="idx">13</div><div class="ttl">Emergency Sales Strategy</div>
+          <div class="dsc">The 90-day sprint rules, five-number scoreboard and fast-cash menu.</div>
+        </a>
+        <a class="card" href="/documents/internal/04-budget-and-consultant-fees-confidential.html">
+          <div class="idx">04 · Eyes only</div><div class="ttl">Budget &amp; Consultant Fees</div>
+          <div class="dsc">Pricing playbook and negotiation anchors.</div>
+        </a>
+        <a class="card" href="/documents/internal/08-value-at-stake-model.html">
+          <div class="idx">08</div><div class="ttl">Value-at-Stake Model</div>
+          <div class="dsc">The GHS 2.6–14M leak model and KPI → money mapping.</div>
+        </a>
+        <a class="card" href="/documents/internal/05-sales-system-design-internal.html">
+          <div class="idx">05</div><div class="ttl">Sales System Design</div>
+          <div class="dsc">Method specifications; share extracts as a SOW after signing.</div>
+        </a>
+        <a class="card" href="/documents/internal/14-lead-engine-site-intelligence.html">
+          <div class="idx">14</div><div class="ttl">Lead Engine · Site Intelligence</div>
+          <div class="dsc">Live sites, named targets and the B2B acquisition surface.</div>
+        </a>
+        <a class="card" href="/documents/internal/12-business-continuity-key-person-protection.html">
+          <div class="idx">12</div><div class="ttl">Business Continuity</div>
+          <div class="dsc">Key-person risk and what has to survive beyond the founder.</div>
+        </a>
+        <a class="card" href="/documents/internal/15-findings-solution-cost-and-timeline.html">
+          <div class="idx">15</div><div class="ttl">Findings · Solution · Cost · Timeline</div>
+          <div class="dsc">The consolidated record behind the presentation.</div>
+        </a>
+        <a class="card" href="/documents/internal/02-marketing-audit-full.html">
+          <div class="idx">02</div><div class="ttl">Marketing Audit · Full</div>
+          <div class="dsc">Candid findings. Present as neutral “opportunities” after signing.</div>
+        </a>
+        <a class="card" href="/documents/internal/03-solutions-action-plan-internal.html">
+          <div class="idx">03</div><div class="ttl">Solutions Action Plan</div>
+          <div class="dsc">Delivery workplan, tips and week-by-week operations.</div>
+        </a>
+        <a class="card" href="/documents/internal/16-app-concept.html">
+          <div class="idx">16</div><div class="ttl">App Concept · Command Center</div>
+          <div class="dsc">From strategy documents to an execution operating system.</div>
+        </a>
+        <a class="card" href="/documents/internal/17-phase1-build-spec.html">
+          <div class="idx">17</div><div class="ttl">Phase 1 Build Spec</div>
+          <div class="dsc">Fields, workflows and acceptance criteria for the Cash Sprint Board.</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================== TOOLS -->
+    <section class="view" data-view="tools" data-min="staff_admin" hidden>
+      <div class="view-head">
+        <h2>Tools</h2>
+        <p>Built and usable now. Data saves in your browser.</p>
+      </div>
+      <div class="grid">
+        <a class="card" href="/tools/cash-sprint/">
+          <div class="idx">Phase 1 · Live</div><div class="ttl">Cash Sprint Board</div>
+          <div class="dsc">Scoreboard · debtors · milestone billing · open quotes · deposit compliance.</div>
+          <span class="ext">Open →</span>
+        </a>
+        <a class="card" href="/documents/internal/client-acquisition-yardstick.html">
+          <div class="idx">Yardstick</div><div class="ttl">Client Acquisition Yardstick</div>
+          <div class="dsc">The DS-specific acquisition scorecard and Day-30 checklist.</div>
+        </a>
+        <a class="card" href="/documents/internal/09-revenue-leak-scorecard-product.html">
+          <div class="idx">Gabochie product</div><div class="ttl">Revenue Leak Scorecard</div>
+          <div class="dsc">Product spec for the free scorecard and paid audit.</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ======================================= SOURCE MATERIAL -->
+    <section class="view" data-view="source" data-min="staff_admin" hidden>
+      <div class="view-head">
+        <h2>Source material</h2>
+        <p>As received from DS — the originals behind every document.</p>
+      </div>
+      <div class="grid">
+        <a class="card" href="/source/client-aquisit.txt">
+          <div class="idx">DS supplied</div><div class="ttl">Client Aquisit.txt</div>
+          <div class="dsc">The original acquisition source material behind the yardstick.</div>
+          <span class="ext">TXT</span>
+        </a>
+        <a class="card" href="/source/dsconspdf/DS_Construction_Company_Profile.pdf">
+          <div class="idx">DS supplied</div><div class="ttl">Company Profile</div>
+          <div class="dsc">Original DS Construction company profile PDF.</div><span class="ext">PDF</span>
+        </a>
+        <a class="card" href="/source/dsconspdf/Ds Catalogue.pdf">
+          <div class="idx">DS supplied</div><div class="ttl">DS Catalogue</div>
+          <div class="dsc">Original product catalogue PDF.</div><span class="ext">PDF</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- =============================================== ADMIN -->
+    <section class="view" data-view="admin" data-min="super_admin" hidden>
+      <div class="view-head">
+        <h2>User management</h2>
+        <p>Create accounts for staff and users, change roles, disable access or reset passwords.
+           Roles are enforced on every request by the worker — hiding a link is not access control.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Accounts</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="rows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="msg" id="listMsg"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Create account</h3>
+        <div class="form-grid">
+          <div><label for="c-name">Display name</label><input id="c-name" class="inp" type="text" autocomplete="off"></div>
+          <div><label for="c-email">Email</label><input id="c-email" class="inp" type="email" autocomplete="off"></div>
+          <div><label for="c-role">Role</label>
+            <select id="c-role">
+              <option value="user">User — presentation + client docs</option>
+              <option value="staff_admin">Staff admin — + strategy, tools</option>
+              <option value="super_admin">Super admin — + user management</option>
+            </select>
+          </div>
+          <div><label for="c-pw">Password (blank = generate)</label>
+            <input id="c-pw" class="inp" type="text" autocomplete="off" placeholder="auto-generate"></div>
+        </div>
+        <div style="margin-top:16px"><button class="btn primary" id="createBtn">Create account</button></div>
+        <div class="msg" id="createMsg"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com</footer>
 </div>
-
-<main>
-  <div class="hello">
-    <h1 id="greet">Welcome back.</h1>
-    <p id="subline">Everything prepared for this engagement, in one place.</p>
-  </div>
-
-  <!-- STAFF-ONLY STRATEGY SECTIONS ARE SERVER-RENDERED PER ROLE VIA data-min -->
-  <section class="sect" data-min="user">
-    <h2>Presentation <span>Start here</span></h2>
-    <div class="grid">
-      <a class="card" href="/presentation/">
-        <div class="idx">Deck · 14 slides</div>
-        <div class="ttl">Client Presentation</div>
-        <div class="dsc">The real question, the seven gaps, three ways forward and the 90-day sprint.</div>
-        <span class="ext">▶</span>
-      </a>
-      <a class="card" href="/documents/client/00-simple-decision-guide-elite.html">
-        <div class="idx">00 · Read first</div>
-        <div class="ttl">Simple Decision Guide</div>
-        <div class="dsc">Three doors in plain language — the cover for the whole engagement.</div>
-      </a>
-    </div>
-  </section>
-
-  <section class="sect" data-min="user">
-    <h2>Client documents <span>For DS · show / send</span></h2>
-    <div class="grid">
-      <a class="card" href="/documents/client/01-winning-offer-proposal.html">
-        <div class="idx">01</div><div class="ttl">Winning Offer Proposal</div>
-        <div class="dsc">Four options including the recommended private legacy-led partnership.</div>
-      </a>
-      <a class="card" href="/documents/client/02-audit-summary-giveaway.html">
-        <div class="idx">02</div><div class="ttl">Audit Summary</div>
-        <div class="dsc">Sanitised, kept by DS regardless of the decision. The trust asset.</div>
-      </a>
-      <a class="card" href="/documents/client/03-30-day-non-negotiable-foundations.html">
-        <div class="idx">03</div><div class="ttl">30-Day Non-Negotiables</div>
-        <div class="dsc">Owners, deadlines and direct costs for the first 30 days.</div>
-      </a>
-      <a class="card" href="/documents/client/04-option-d-private-pipeline-agreement.html">
-        <div class="idx">04 · Signature</div><div class="ttl">Option D Agreement</div>
-        <div class="dsc">Qualified-invitation definition, monthly guarantee and fee mechanics.</div>
-      </a>
-      <a class="card" href="/documents/client/05-heritage-portfolio-sample-elite.html">
-        <div class="idx">05 · Free proof</div><div class="ttl">Heritage Portfolio</div>
-        <div class="dsc">The brand-led sample built from DS's own iconic projects.</div>
-      </a>
-      <a class="card" href="/documents/client/00-simple-decision-guide-elite.pdf">
-        <div class="idx">Print copy</div><div class="ttl">Decision Guide · PDF</div>
-        <div class="dsc">Send-ready A4 meeting and print copy.</div><span class="ext">PDF</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="sect" data-min="staff_admin">
-    <h2>Internal strategy <span class="conf">Confidential · staff &amp; super admin</span></h2>
-    <div class="grid">
-      <a class="card" href="/documents/internal/10-strategic-diagnosis-and-transformation-roadmap.html">
-        <div class="idx">10</div><div class="ttl">Strategic Diagnosis &amp; Roadmap</div>
-        <div class="dsc">The seven gaps and the transformation pillars.</div>
-      </a>
-      <a class="card" href="/documents/internal/13-emergency-sales-strategy.html">
-        <div class="idx">13</div><div class="ttl">Emergency Sales Strategy</div>
-        <div class="dsc">The 90-day sprint rules, five-number scoreboard and fast-cash menu.</div>
-      </a>
-      <a class="card" href="/documents/internal/04-budget-and-consultant-fees-confidential.html">
-        <div class="idx">04 · Eyes only</div><div class="ttl">Budget &amp; Consultant Fees</div>
-        <div class="dsc">Pricing playbook and negotiation anchors.</div>
-      </a>
-      <a class="card" href="/documents/internal/08-value-at-stake-model.html">
-        <div class="idx">08</div><div class="ttl">Value-at-Stake Model</div>
-        <div class="dsc">The GHS 2.6–14M leak model and KPI → money mapping.</div>
-      </a>
-      <a class="card" href="/documents/internal/05-sales-system-design-internal.html">
-        <div class="idx">05</div><div class="ttl">Sales System Design</div>
-        <div class="dsc">Method specifications; share extracts as a SOW after signing.</div>
-      </a>
-      <a class="card" href="/documents/internal/14-lead-engine-site-intelligence.html">
-        <div class="idx">14</div><div class="ttl">Lead Engine · Site Intelligence</div>
-        <div class="dsc">Live sites, named targets and the B2B acquisition surface.</div>
-      </a>
-    </div>
-  </section>
-
-  <section class="sect" data-min="staff_admin">
-    <h2>Tools <span>Built · usable now</span></h2>
-    <div class="grid">
-      <a class="card" href="/tools/cash-sprint/">
-        <div class="idx">Phase 1 · Live</div><div class="ttl">Cash Sprint Board</div>
-        <div class="dsc">Scoreboard · debtors · milestone billing · open quotes · deposit compliance.</div>
-        <span class="ext">Open</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="sect" data-min="staff_admin">
-    <h2>Source material <span>As received</span></h2>
-    <div class="grid">
-      <a class="card" href="/source/client-aquisit.txt">
-        <div class="idx">DS supplied</div><div class="ttl">Client Aquisit.txt</div>
-        <div class="dsc">The original acquisition source material behind the yardstick.</div>
-      </a>
-      <a class="card" href="/source/dsconspdf/DS_Construction_Company_Profile.pdf">
-        <div class="idx">DS supplied</div><div class="ttl">Company Profile</div>
-        <div class="dsc">Original DS Construction company profile PDF.</div><span class="ext">PDF</span>
-      </a>
-      <a class="card" href="/source/dsconspdf/Ds Catalogue.pdf">
-        <div class="idx">DS supplied</div><div class="ttl">DS Catalogue</div>
-        <div class="dsc">Original product catalogue PDF.</div><span class="ext">PDF</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="sect" data-min="super_admin">
-    <h2>Administration <span class="conf">Super admin only</span></h2>
-    <div class="grid">
-      <a class="card" href="/admin/users/">
-        <div class="idx">Users &amp; roles</div><div class="ttl">User management</div>
-        <div class="dsc">Create staff and user accounts, change roles, disable, reset passwords.</div>
-        <span class="ext">→</span>
-      </a>
-    </div>
-  </section>
-
-  <div class="notice" id="soon" hidden>
-    <b>Coming next:</b> the December daily plan (tasks · budget · revenue · cashflow timing) and the
-    full 2027 month-by-month sales strategy will appear here.
-  </div>
-</main>
-
-<footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com</footer>
 
 <div class="pw-overlay" id="pwOverlay">
   <div class="pw-box">
@@ -254,35 +592,112 @@
   var USER = /*DS_USER*/null;
   var RANK = { user:1, staff_admin:2, super_admin:3 };
   var LABEL = { user:"User", staff_admin:"Staff admin", super_admin:"Super admin" };
+  var TITLES = {
+    overview:"Overview", presentation:"Presentation", client:"Client documents",
+    internal:"Internal strategy", tools:"Tools", source:"Source material",
+    admin:"User management"
+  };
 
+  var current = "overview";
+
+  function visible(section) {
+    // Role gate only — .hidden just means "not the current view".
+    if (!USER) return true;
+    return (RANK[USER.role] || 0) >= (RANK[section.getAttribute("data-min")] || 99);
+  }
+
+  function go(view, fromHash) {
+    var target = document.querySelector('section[data-view="' + view + '"]');
+    if (!target || !visible(target)) view = "overview", target = document.querySelector('section[data-view="overview"]');
+    current = view;
+    var all = document.querySelectorAll("section[data-view]");
+    for (var i = 0; i < all.length; i++) all[i].hidden = all[i] !== target;
+    var items = document.querySelectorAll(".nav-item");
+    for (var j = 0; j < items.length; j++) {
+      items[j].classList.toggle("active", items[j].getAttribute("data-view") === view);
+    }
+    document.getElementById("pageTitle").textContent = TITLES[view] || "Dashboard";
+    if (location.hash !== "#/" + view) location.hash = "#/" + view;
+    closeSidebar();
+    window.scrollTo(0, 0);
+  }
+
+  function closeSidebar() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("scrim").classList.remove("on");
+  }
+
+  document.getElementById("nav").addEventListener("click", function (e) {
+    var btn = e.target.closest(".nav-item");
+    if (btn) go(btn.getAttribute("data-view"));
+  });
+  document.getElementById("burger").addEventListener("click", function () {
+    var sb = document.getElementById("sidebar");
+    var open = sb.classList.toggle("open");
+    document.getElementById("scrim").classList.toggle("on", open);
+  });
+  document.getElementById("scrim").addEventListener("click", closeSidebar);
+  window.addEventListener("hashchange", function () {
+    var v = (location.hash || "").replace(/^#\//, "");
+    if (v && v !== current) go(v, true);
+  });
+
+  /* ------------------------------------------------------- role UI */
   function apply(u) {
     if (!u) return;
-    document.getElementById("uname").textContent = u.name || u.email;
-    var badge = document.getElementById("urole");
-    badge.textContent = LABEL[u.role] || u.role;
-    badge.hidden = false;
-    var first = (u.name || u.email || "").split(/\s+/)[0];
+    USER = u;
+    var name = u.name || u.email;
+    document.getElementById("uname").textContent = name;
+    document.getElementById("urole").textContent = LABEL[u.role] || u.role;
+    var pill = document.getElementById("rolePill");
+    pill.textContent = LABEL[u.role] || u.role;
+    pill.hidden = false;
+    var initials = name.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
+    document.getElementById("uavatar").textContent = initials || "DS";
+
+    var first = name.split(/\s+/)[0];
     document.getElementById("greet").textContent = "Welcome, " + first + ".";
-    if (u.role === "user") {
-      document.getElementById("subline").textContent =
-        "The presentation and client documents for this engagement.";
-    } else if (u.role === "staff_admin") {
-      document.getElementById("subline").textContent =
-        "Presentation, documents, internal strategy and tools — all in one place.";
-    } else {
-      document.getElementById("subline").textContent =
-        "Everything prepared for this engagement, plus user administration.";
-    }
+    document.getElementById("subline").textContent =
+      u.role === "user" ? "The presentation and client documents for this engagement."
+      : u.role === "staff_admin" ? "Presentation, documents, internal strategy and tools — all in one place."
+      : "Everything prepared for this engagement, plus user administration.";
+
+    // Hide nav + views below this role
     var mine = RANK[u.role] || 0;
-    var sects = document.querySelectorAll("section[data-min]");
-    for (var i = 0; i < sects.length; i++) {
-      if (mine < (RANK[sects[i].getAttribute("data-min")] || 99)) sects[i].hidden = true;
+    var gated = document.querySelectorAll("[data-min]");
+    for (var i = 0; i < gated.length; i++) {
+      gated[i].hidden = mine < (RANK[gated[i].getAttribute("data-min")] || 99);
     }
+
+    // Quick actions on overview
+    var quick = document.getElementById("quick");
+    var links = [
+      { href:"/presentation/", t:"Open the deck", s:"14-slide client presentation",
+        i:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.2l5 2.3-5 2.3z"/>' },
+      { href:"/workspace/", t:"Document portal", s:"All files in one index",
+        i:'<path d="M4 5h16M4 12h16M4 19h10"/>' }
+    ];
+    if (mine >= RANK.staff_admin) links.push({ href:"/tools/cash-sprint/", t:"Cash Sprint Board",
+      s:"Scoreboard · debtors · quotes", i:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' });
+    if (mine >= RANK.super_admin) links.push({ href:"#/admin", t:"Manage users", s:"Create, disable, reset",
+      i:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/>', view:"admin" });
+    quick.innerHTML = links.map(function (l) {
+      return '<a href="' + l.href + '"' + (l.view ? ' data-jump="' + l.view + '"' : "") + '>' +
+        '<span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + l.i + '</svg></span>' +
+        "<span><b>" + l.t + "</b><span>" + l.s + "</span></span></a>";
+    }).join("");
+    quick.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-jump]");
+      if (a) { e.preventDefault(); go(a.getAttribute("data-jump")); }
+    });
+
+    document.getElementById("soon").hidden = u.role === "user";
+
     if (u.must_change || new URLSearchParams(location.search).get("force_password") === "1") {
       document.getElementById("pwOverlay").classList.add("on");
-    } else {
-      document.getElementById("soon").hidden = u.role === "user";
     }
+    go((location.hash || "").replace(/^#\//, "") || "overview", true);
+    if (u.role === "super_admin") loadUsers();
   }
 
   if (USER) {
@@ -293,6 +708,7 @@
     }).then(apply).catch(function () {});
   }
 
+  /* ------------------------------------------------- forced change */
   document.getElementById("pwSave").addEventListener("click", function () {
     var a = document.getElementById("pw1").value, b = document.getElementById("pw2").value;
     var err = document.getElementById("pwErr");
@@ -310,6 +726,107 @@
       }).catch(function () {
         err.textContent = "Network error — try again."; err.hidden = false;
       });
+  });
+
+  /* -------------------------------------------------------- admin */
+  function show(el, text, ok) { el.className = "msg " + (ok ? "ok" : "err"); el.innerHTML = text; }
+  function hide(el) { el.className = "msg"; el.innerHTML = ""; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+  function api(path, opts) {
+    return fetch(path, Object.assign({ credentials:"same-origin",
+      headers:{ "Content-Type":"application/json" } }, opts || {}))
+      .then(function (r) { return r.json().then(function (j) { return { ok:r.ok, j:j }; }); });
+  }
+
+  function loadUsers() {
+    api("/api/users").then(function (x) {
+      if (!x.ok) {
+        show(document.getElementById("listMsg"), esc(x.j.error || "Failed to load accounts."), false);
+        return;
+      }
+      var me = USER || {};
+      var html = x.j.users.map(function (u) {
+        var isMe = u.id === me.id;
+        var roleSel = '<select data-id="' + u.id + '" data-f="role">' +
+          ["user","staff_admin","super_admin"].map(function (r) {
+            return '<option value="' + r + '"' + (u.role === r ? " selected" : "") + ">" + LABEL[r] + "</option>";
+          }).join("") + "</select>";
+        var statusTag = u.status === "active"
+          ? '<span class="tag ok">Active</span>'
+          : '<span class="tag disabled">Disabled</span>';
+        var acts = '<div class="actions">' +
+          '<button class="btn" data-act="update" data-id="' + u.id + '">Save</button>' +
+          (u.status === "active"
+            ? '<button class="btn" data-act="disable" data-id="' + u.id + '">Disable</button>'
+            : '<button class="btn" data-act="enable" data-id="' + u.id + '">Enable</button>') +
+          '<button class="btn" data-act="reset" data-id="' + u.id + '">Reset password</button>' +
+          "</div>";
+        return "<tr>" +
+          "<td>" + esc(u.display_name) + (isMe ? ' <span class="muted">(you)</span>' : "") + "</td>" +
+          "<td>" + esc(u.email) + "</td>" +
+          "<td>" + roleSel + "</td>" +
+          "<td>" + statusTag + "</td>" +
+          '<td class="muted">' + esc(u.last_login_at || "never") + "</td>" +
+          "<td>" + (isMe ? '<span class="muted">—</span>' : acts) + "</td>" +
+          "</tr>";
+      }).join("");
+      document.getElementById("rows").innerHTML =
+        html || '<tr><td colspan="6" class="muted">No accounts yet.</td></tr>';
+    }).catch(function () {
+      show(document.getElementById("listMsg"), "Network error — try again.", false);
+    });
+  }
+
+  document.getElementById("rows").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var id = Number(btn.getAttribute("data-id"));
+    var act = btn.getAttribute("data-act");
+    var msg = document.getElementById("listMsg");
+    hide(msg);
+
+    if (act === "update") {
+      var sel = document.querySelector('select[data-id="' + id + '"]');
+      api("/api/users", { method:"POST", body: JSON.stringify({ action:"update", id:id, role:sel.value }) })
+        .then(function (x) { show(msg, x.ok ? "Role updated." : esc(x.j.error || "Failed."), x.ok); if (x.ok) loadUsers(); });
+    } else if (act === "disable" || act === "enable") {
+      if (act === "disable" && !confirm("Disable this account? They will be signed out immediately.")) return;
+      api("/api/users", { method:"POST", body: JSON.stringify({ action:"update", id:id, status: act === "disable" ? "disabled" : "active" }) })
+        .then(function (x) { show(msg, x.ok ? (act === "disable" ? "Account disabled." : "Account enabled.") : esc(x.j.error || "Failed."), x.ok); if (x.ok) loadUsers(); });
+    } else if (act === "reset") {
+      if (!confirm("Reset this account's password? They will be signed out and must use the new password.")) return;
+      api("/api/users", { method:"POST", body: JSON.stringify({ action:"reset", id:id }) })
+        .then(function (x) {
+          if (!x.ok) { show(msg, esc(x.j.error || "Failed."), false); return; }
+          show(msg, 'New password (share it once, they must change it at next login): <span class="pw">' + esc(x.j.password) + "</span>", true);
+        });
+    }
+  });
+
+  document.getElementById("createBtn").addEventListener("click", function () {
+    var msg = document.getElementById("createMsg");
+    hide(msg);
+    var body = {
+      action: "create",
+      display_name: document.getElementById("c-name").value.trim(),
+      email: document.getElementById("c-email").value.trim(),
+      role: document.getElementById("c-role").value,
+      password: document.getElementById("c-pw").value.trim()
+    };
+    api("/api/users", { method:"POST", body: JSON.stringify(body) }).then(function (x) {
+      if (!x.ok) { show(msg, esc(x.j.error || "Failed to create account."), false); return; }
+      show(msg, x.j.password
+        ? 'Account created. Temporary password — share it once: <span class="pw">' + esc(x.j.password) + "</span>"
+        : "Account created with the password you set.", true);
+      document.getElementById("c-name").value = "";
+      document.getElementById("c-email").value = "";
+      document.getElementById("c-pw").value = "";
+      loadUsers();
+    }).catch(function () { show(msg, "Network error — try again.", false); });
   });
 </script>
 </body>
