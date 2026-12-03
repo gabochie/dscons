@@ -77,10 +77,13 @@ export default {
     // activates. A favicon contains no confidential data. The presentation
     // deck is public (no access code) and only needs its fonts. Everything
     // else, including the onboarding landing page, is behind the gate.
+    if (path === "/presentation") {
+      return redirect("/presentation/");
+    }
+
     const publicPath =
       path.startsWith("/.well-known/acme-challenge/") ||
       path === "/favicon.svg" ||
-      path === "/presentation" ||
       path === "/presentation/" ||
       path.startsWith("/assets/fonts/");
     if (publicPath) {
@@ -95,7 +98,7 @@ export default {
     }
 
     if (path === "/logout") {
-      return redirect("/login", {
+      return redirect("/login/", {
         "Set-Cookie": `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
       });
     }
@@ -118,6 +121,9 @@ export default {
           "Set-Cookie": `${COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${WINDOW_SECONDS}`,
         });
       }
+      if (path === "/login") {
+        return redirect("/login/");
+      }
       return env.ASSETS.fetch(request);
     }
 
@@ -126,6 +132,6 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    return redirect("/login");
+    return redirect("/login/");
   },
 };
