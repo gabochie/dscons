@@ -74,9 +74,16 @@ export default {
     const secret = (env.GATE_PASSWORD || "").trim();
 
     // Certificate validation must stay reachable before the custom domain
-    // activates. A favicon contains no confidential data. Everything else,
-    // including the onboarding landing page, is behind the gate.
-    if (path.startsWith("/.well-known/acme-challenge/") || path === "/favicon.svg") {
+    // activates. A favicon contains no confidential data. The presentation
+    // deck is public (no access code) and only needs its fonts. Everything
+    // else, including the onboarding landing page, is behind the gate.
+    const publicPath =
+      path.startsWith("/.well-known/acme-challenge/") ||
+      path === "/favicon.svg" ||
+      path === "/presentation" ||
+      path === "/presentation/" ||
+      path.startsWith("/assets/fonts/");
+    if (publicPath) {
       return env.ASSETS.fetch(request);
     }
 
