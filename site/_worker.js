@@ -75,8 +75,10 @@ export default {
 
     // Certificate validation must stay reachable before the custom domain
     // activates. A favicon contains no confidential data. The presentation
-    // deck is public (no access code) and only needs its fonts. Everything
-    // else, including the onboarding landing page, is behind the gate.
+    // deck is public (no access code) and only needs its fonts. The entrance
+    // splash image backs the public login screen, so it must load without a
+    // cookie — it is a single branded marketing visual, nothing more.
+    // Everything else, including the onboarding landing page, is behind the gate.
     if (path === "/presentation") {
       return redirect("/presentation/");
     }
@@ -85,7 +87,10 @@ export default {
       path.startsWith("/.well-known/acme-challenge/") ||
       path === "/favicon.svg" ||
       path === "/presentation/" ||
-      path.startsWith("/assets/fonts/");
+      path.startsWith("/assets/fonts/") ||
+      // Spaces may arrive percent-encoded (or not) depending on the client.
+      path === "/assets/images/new%20vision%20illustrations/web_ds-construction-headquarters-in-ghana.jpg" ||
+      path === "/assets/images/new vision illustrations/web_ds-construction-headquarters-in-ghana.jpg";
     if (publicPath) {
       return env.ASSETS.fetch(request);
     }
