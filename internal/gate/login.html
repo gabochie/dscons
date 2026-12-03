@@ -18,20 +18,24 @@
     background-image:radial-gradient(circle at 78% 12%, rgba(220,166,44,.12), transparent 42%), linear-gradient(140deg,#080c11,#141d27 60%,#0a0e13);
     display:flex; align-items:center; justify-content:center; padding:24px;
   }
-  /* Permanent entrance image behind the login form — the splash intro fades into this. */
+  /* Permanent entrance image behind the login form — the splash intro fades into this.
+     Kept at the 50% veil, but soft-focused so sharp facade detail never competes
+     with the copy; scale hides the blurred edges. */
   .page-bg {
     position:fixed; inset:0; z-index:0; pointer-events:none;
     background-image:url("/assets/images/new vision illustrations/web_ds-construction-headquarters-in-ghana.jpg");
     background-size:cover; background-position:center 62%;
+    filter:blur(9px) saturate(.92);
+    transform:scale(1.07);
   }
   .page-bg::after {
     content:""; position:absolute; inset:0; opacity:.5;
     background:
-      radial-gradient(ellipse 60% 55% at 50% 50%, rgba(8,12,17,.45), transparent 70%),
-      linear-gradient(180deg, rgba(8,12,17,.68) 0%, rgba(8,12,17,.58) 45%, rgba(8,12,17,.84) 100%);
+      radial-gradient(ellipse 58% 52% at 50% 50%, rgba(8,12,17,.74), transparent 72%),
+      linear-gradient(180deg, rgba(8,12,17,.7) 0%, rgba(8,12,17,.62) 45%, rgba(8,12,17,.86) 100%);
   }
   /* Keeps the headline legible over the brighter parts of the photo. */
-  .shell h1, .shell p, .shell .kicker { text-shadow:0 2px 18px rgba(8,12,17,.75); }
+  .shell h1, .shell p, .shell .kicker { text-shadow:0 2px 20px rgba(8,12,17,.9), 0 1px 4px rgba(8,12,17,.7); }
   .shell .kicker { text-shadow:0 1px 3px rgba(8,12,17,.95), 0 0 16px rgba(8,12,17,.9); }
   .shell .foot { color:#cfc8b8; text-shadow:0 1px 4px rgba(8,12,17,.95), 0 0 14px rgba(8,12,17,.9); }
   .shell { position:relative; z-index:1; }
@@ -43,11 +47,16 @@
   p { color:var(--sand); font-size:14px; line-height:1.65; max-width:42ch; }
   .card { margin-top:30px; background:rgba(10,14,19,.78); border:1px solid #2b3541; padding:26px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
   label { display:block; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold2); margin-bottom:9px; }
-  input[type=password] {
+  input[type=email], input[type=password] {
     width:100%; padding:13px 14px; background:#0a0e13; color:var(--ivory);
     border:1px solid #3a4350; border-radius:2px; font:15px/1.4 inherit; outline:none;
   }
-  input[type=password]:focus { border-color:var(--gold); }
+  input[type=email]:focus, input[type=password]:focus { border-color:var(--gold); }
+  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+    -webkit-text-fill-color:var(--ivory);
+    -webkit-box-shadow:0 0 0 1000px #0a0e13 inset;
+    transition:background-color 9999s ease-out;
+  }
   button {
     width:100%; margin-top:14px; padding:13px 16px; border:0; border-radius:2px;
     background:var(--gold); color:var(--ink); font:700 13px/1 inherit; letter-spacing:.08em;
