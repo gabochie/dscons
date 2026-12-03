@@ -517,6 +517,99 @@ async function apiUsers(request, env, actor) {
   return json({ error: "Unknown action." }, 400);
 }
 
+/* ------------------------------------------------------- strategy (Phase 2) */
+
+const DAY_STATUSES = ["planned", "done", "skipped"];
+const DAY_CATEGORIES = ["prospecting", "proof", "fulfilment", "admin"];
+
+async function apiStrategy(request, env, user) {
+  const db = env.dscons_db;
+  const url = new URL(request.url);
+
+  if (request.method === "GET" && url.pathname === "/api/strategy/days") {
+    const rows = await db
+      .prepare("SELECT * FROM strategy_days ORDER BY day_date, sort_order")
+      .all();
+    const days = rows.results || [];
+    const totals = {
+      count: days.length,
+      budget_ghs: 0,
+      revenue_ghs: 0,
+      by_status: { planned: 0, done: 0, skipped: 0 },
+      cashflow: {}, // YYYY-MM-DD -> amount expected to land that day
+    };
+    for (const d of days) {
+      totals.budget_ghs += Number(d.budget_ghs) || 0;
+      totals.revenue_ghs += Number(d.revenue_ghs) || 0;
+      totals.by_status[d.status] = (totals.by_status[d.status] || 0) + 1;
+      if (d.cashflow_date && d.status !== "skipped") {
+        totals.cashflow[d.cashflow_date] =
+          (totals.cashflow[d.cashflow_date] || 0) + (Number(d.revenue_ghs) || 0);
+      }
+    }
+    totals.net_ghs = totals.revenue_ghs - totals.budget_ghs;
+    return json({ days, totals });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/strategy/days") {
+    const body = await readJson(request);
+    const id = Number(body.id);
+    if (!Number.isInteger(id) || id < 1) return json({ error: "Invalid day id." }, 400);
+    const target = await db
+      .prepare("SELECT * FROM strategy_days WHERE id = ?")
+      .bind(id)
+      .first();
+    if (!target) return json({ error: "Day not found." }, 404);
+
+    const action = String(body.action || "status");
+
+    // Staff admins may tick days through their lifecycle.
+    if (action === "status") {
+      const status = String(body.status || "");
+      if (!DAY_STATUSES.includes(status)) return json({ error: "Invalid status." }, 400);
+      await db
+        .prepare("UPDATE strategy_days SET status = ? WHERE id = ?")
+        .bind(status, id)
+        .run();
+      return json({ ok: true });
+    }
+
+    // Editing plan content is super-admin only.
+    if (user.role !== "super_admin") return json({ error: "Forbidden." }, 403);
+    if (action === "update") {
+      const task = String(body.task ?? target.task).trim();
+      const owner = String(body.owner ?? target.owner).trim();
+      const category = String(body.category ?? target.category);
+      const budget = Number(body.budget_ghs ?? target.budget_ghs);
+      const revenue = Number(body.revenue_ghs ?? target.revenue_ghs);
+      const cashRaw = body.cashflow_date ?? target.cashflow_date;
+      const cashflow = cashRaw ? String(cashRaw) : null;
+      if (!task) return json({ error: "Task is required." }, 400);
+      if (!DAY_CATEGORIES.includes(category)) return json({ error: "Invalid category." }, 400);
+      if (!Number.isFinite(budget) || budget < 0 || !Number.isFinite(revenue) || revenue < 0) {
+        return json({ error: "Budget and revenue must be positive numbers." }, 400);
+      }
+      if (cashflow && !/^\d{4}-\d{2}-\d{2}$/.test(cashflow)) {
+        return json({ error: "Cashflow date must be YYYY-MM-DD." }, 400);
+      }
+      await db
+        .prepare(
+          `UPDATE strategy_days
+              SET task = ?, owner = ?, category = ?, budget_ghs = ?,
+                  revenue_ghs = ?, cashflow_date = ?
+            WHERE id = ?`,
+        )
+        .bind(task, owner, category, budget, revenue, cashflow, id)
+        .run();
+      return json({ ok: true });
+    }
+
+    return json({ error: "Unknown action." }, 400);
+  }
+
+  return json({ error: "Not found." }, 404);
+}
+
 /* --------------------------------------------------------------- worker */
 
 export default {
@@ -577,6 +670,12 @@ export default {
       const origin = request.headers.get("origin");
       if (origin && origin !== url.origin) return json({ error: "Bad origin." }, 403);
       return apiUsers(request, env, user);
+    }
+    if (path.startsWith("/api/strategy")) {
+      if ((RANK[user.role] || 0) < RANK.staff_admin) return json({ error: "Forbidden." }, 403);
+      const origin = request.headers.get("origin");
+      if (origin && origin !== url.origin) return json({ error: "Bad origin." }, 403);
+      return apiStrategy(request, env, user);
     }
     if (path.startsWith("/api/")) return json({ error: "Not found." }, 404);
 
