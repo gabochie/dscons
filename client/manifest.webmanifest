@@ -1,0 +1,9 @@
+{
+  "name": "DS December Sales Strategy",
+  "short_name": "DS Dec Strategy",
+  "start_url": "./06-december-sales-strategy.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1c2520",
+  "icons": []
+}
