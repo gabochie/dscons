@@ -1,33 +1,281 @@
 [
-  {"date":"2026-12-01","task":"Collection sprint kickoff — Gifty: debtor harvest (every unpaid invoice + completed-but-unbilled), log a promise date for every call; Daniel: difficult debtor calls; Klagon frontage signboard + permit ordered; five-number scoreboard page live; tools subscription renewed.","owner":"Gifty + Daniel","category":"admin","budget":8050,"revenue":15000,"cashflow_date":"2026-12-04"},
-  {"date":"2026-12-02","task":"Milestone billing — every milestone reached invoiced the same day; retentions and final balances claimed; Sales Coordinator named with 45 min/day protected for Daniel.","owner":"Gifty","category":"admin","budget":0,"revenue":12000,"cashflow_date":"2026-12-09"},
-  {"date":"2026-12-03","task":"Open-quote revival — Daniel calls every quotation from the last 6 months (“still live?”); lapsed-enquiry list wave 1 (12 months); Day-3/Day-7 follow-ups scheduled on every revived quote. Daily non-negotiables begin.","owner":"Daniel","category":"prospecting","budget":150,"revenue":20000,"cashflow_date":"2026-12-11"},
-  {"date":"2026-12-04","task":"Deposit policy announced to every client conversation (50% standard items, cash on completion for repairs); Heritage Portfolio batch 1 — 5 samples to warm leads; Friday close: five numbers, next week pre-loaded.","owner":"Daniel + Gifty","category":"admin","budget":100,"revenue":6000,"cashflow_date":"2026-12-04"},
-  {"date":"2026-12-05","task":"Express installs — handover-rush work fitted ahead of the Dec 20 guarantee (enclosures, replacement units, balustrades); cash on completion.","owner":"Workshop","category":"fulfilment","budget":0,"revenue":7500,"cashflow_date":"2026-12-05"},
-  {"date":"2026-12-06","task":"Emergency callouts only — glass replacement and window/door repairs (cash on completion); WhatsApp status posted.","owner":"Workshop","category":"fulfilment","budget":0,"revenue":1500,"cashflow_date":"2026-12-06"},
-  {"date":"2026-12-07","task":"Monday review #1 — five-number baseline set from real data, one experiment written down before it runs; signboard installed + Google Business Profile photos live; 5 samples sent; 2 site visits booked.","owner":"Gifty + Daniel","category":"admin","budget":0,"revenue":0,"cashflow_date":null},
-  {"date":"2026-12-08","task":"Architect file + 26-year roster wave — 3 architect coffees with recent-work photos; roster calls (“what glass or aluminium work do you need before the year ends?”); 6 referral asks, 1 intro.","owner":"Daniel","category":"prospecting","budget":450,"revenue":9000,"cashflow_date":"2026-12-08"},
-  {"date":"2026-12-09","task":"Year-end facility checklists to institutions, hotels and short-let managers; hospitality emergency-glazing pitches; Day-7 follow-up touches on all revived quotes.","owner":"Daniel","category":"prospecting","budget":200,"revenue":4000,"cashflow_date":"2026-12-10"},
-  {"date":"2026-12-10","task":"CUSTOM FABRICATION CUTOFF — last day to accept custom tempered/DGU orders for pre-Christmas install; push stock-profile items hard across all five lists.","owner":"Daniel + Workshop","category":"fulfilment","budget":150,"revenue":14000,"cashflow_date":"2026-12-10"},
-  {"date":"2026-12-11","task":"Follow-up blitz — rule-of-three touches (day 2 / 7 / 14) on every open quote; WhatsApp status; Friday close with the scoreboard and next week's calls pre-loaded.","owner":"Daniel","category":"prospecting","budget":100,"revenue":11000,"cashflow_date":"2026-12-11"},
-  {"date":"2026-12-12","task":"Handover-rush weekend installs — East Legon / Cantonments / Ridge finishes before holiday guests arrive; express-turnaround premium charged.","owner":"Workshop","category":"fulfilment","budget":0,"revenue":9500,"cashflow_date":"2026-12-12"},
-  {"date":"2026-12-13","task":"Callouts only; organic diaspora posts prepared for the returnee window (no paid ads); WhatsApp status posted.","owner":"Workshop + Daniel","category":"fulfilment","budget":0,"revenue":1200,"cashflow_date":"2026-12-13"},
-  {"date":"2026-12-14","task":"Monday review #2 — five numbers, kill/double decision, one experiment; plan amended (Rule 5: it must change by mid-December); Gideon mid-month check against the scoreboard; 3 site visits done.","owner":"Gifty + Daniel + Gideon","category":"admin","budget":0,"revenue":0,"cashflow_date":null},
-  {"date":"2026-12-15","task":"Heritage Portfolio deadline — final sample batch to every remaining warm lead and past client; first 20 Google review asks live (reply within 48h).","owner":"Daniel","category":"proof","budget":150,"revenue":5500,"cashflow_date":"2026-12-16"},
-  {"date":"2026-12-16","task":"Diaspora inspection window — free site-visit and showroom consultations for returnees inspecting builds; Price-Lock Promo live (40–50% December deposit secures Jan/Feb fabrication rates); organic posts only.","owner":"Daniel","category":"prospecting","budget":150,"revenue":24000,"cashflow_date":"2026-12-16"},
-  {"date":"2026-12-17","task":"Interior-designer and fit-out partner outreach — 3 designers + 2 contractors with fast-track referral commission offers; 2 proposals presented with the choice table; tick-a-box close.","owner":"Daniel","category":"prospecting","budget":300,"revenue":8000,"cashflow_date":"2026-12-18"},
-  {"date":"2026-12-18","task":"Pre-holiday close push — signed invitation #1 before signatories travel; collect hard on every open balance; WhatsApp status.","owner":"Daniel","category":"prospecting","budget":100,"revenue":45000,"cashflow_date":"2026-12-18"},
-  {"date":"2026-12-19","task":"Express install finish line — every booked job completed ahead of the December 20 guarantee.","owner":"Workshop","category":"fulfilment","budget":0,"revenue":12000,"cashflow_date":"2026-12-19"},
-  {"date":"2026-12-20","task":"Express-turnaround guarantee deadline honoured; final pre-Christmas deliveries; emergency callouts.","owner":"Workshop","category":"fulfilment","budget":0,"revenue":3000,"cashflow_date":"2026-12-20"},
-  {"date":"2026-12-21","task":"Monday review #3 + FREEZE RULES ACTIVE — repairs and callouts only, cash on completion, no new credit sales, deposits protect January; signed invitation #2 taken with deposit.","owner":"Gifty + Daniel","category":"admin","budget":0,"revenue":30000,"cashflow_date":"2026-12-21"},
-  {"date":"2026-12-22","task":"Final close push — last pre-holiday signings before offices wind down; Price-Lock deposits for Jan/Feb fabrication; final-balance and retention calls.","owner":"Daniel","category":"prospecting","budget":150,"revenue":16000,"cashflow_date":"2026-12-23"},
-  {"date":"2026-12-23","task":"Collections hard — every week-1 promise date chased; all completed work invoiced before offices close; cash-on-completion only for anything new.","owner":"Gifty","category":"admin","budget":100,"revenue":14000,"cashflow_date":"2026-12-24"},
-  {"date":"2026-12-24","task":"Christmas Eve — cash sweep of December collections; scoreboard month-to-date; callouts only.","owner":"Gifty","category":"admin","budget":0,"revenue":2000,"cashflow_date":"2026-12-24"},
-  {"date":"2026-12-25","task":"Christmas — emergency callouts only, cash on completion.","owner":"Workshop","category":"fulfilment","budget":0,"revenue":1500,"cashflow_date":"2026-12-25"},
-  {"date":"2026-12-26","task":"Boxing Day callouts; WhatsApp status (one real project photo, one line of offer).","owner":"Workshop","category":"fulfilment","budget":0,"revenue":1000,"cashflow_date":"2026-12-26"},
-  {"date":"2026-12-27","task":"Rest day — emergency line open only.","owner":"","category":"admin","budget":0,"revenue":0,"cashflow_date":null},
-  {"date":"2026-12-28","task":"Monday review #4 — December five-numbers totals; Gideon season re-aim from the season calendar; kill/double decisions; institutional year-end budget invoices pushed (budgets must be spent or returned).","owner":"Gifty + Daniel + Gideon","category":"admin","budget":0,"revenue":18000,"cashflow_date":"2026-12-30"},
-  {"date":"2026-12-29","task":"Signed invitation #3 taken with deposit; Google review follow-ups answered within 48h; evidence pack started.","owner":"Daniel","category":"prospecting","budget":100,"revenue":28000,"cashflow_date":"2026-12-30"},
-  {"date":"2026-12-30","task":"Final collections day — every unkept promise called; January cash baseline page built from receivables by age.","owner":"Gifty","category":"admin","budget":100,"revenue":8000,"cashflow_date":"2026-12-31"},
-  {"date":"2026-12-31","task":"New Year's Eve close — December scoreboard totals recorded; plan v2 amendment written; referral partner locked; January call list built from December data.","owner":"Gifty + Daniel","category":"admin","budget":0,"revenue":0,"cashflow_date":null}
+  {
+    "date": "2026-12-01",
+    "task": "Collection sprint kickoff — Gifty: debtor harvest (every unpaid invoice + completed-but-unbilled), log a promise date for every call; Daniel: difficult debtor calls; Klagon frontage signboard + permit ordered; five-number scoreboard page live; tools subscription renewed. ANTI-AD-WAR: audit ad spend — no paid public price ads this sprint; log a rival scan (Chinese/Chinese-funded price-ads tracked, not copied); don't enter an ad war, win on proof + trust.",
+    "owner": "Gifty + Daniel",
+    "category": "admin",
+    "budget": 8050,
+    "revenue": 15000,
+    "cashflow_date": "2026-12-04"
+  },
+  {
+    "date": "2026-12-02",
+    "task": "Milestone billing — every milestone reached invoiced the same day; retentions and final balances claimed; Sales Coordinator named with 45 min/day protected for Daniel.",
+    "owner": "Gifty",
+    "category": "admin",
+    "budget": 0,
+    "revenue": 12000,
+    "cashflow_date": "2026-12-09"
+  },
+  {
+    "date": "2026-12-03",
+    "task": "Open-quote revival — Daniel calls every quotation from the last 6 months (“still live?”); lapsed-enquiry list wave 1 (12 months); Day-3/Day-7 follow-ups scheduled on every revived quote. Daily non-negotiables begin.",
+    "owner": "Daniel",
+    "category": "prospecting",
+    "budget": 150,
+    "revenue": 20000,
+    "cashflow_date": "2026-12-11"
+  },
+  {
+    "date": "2026-12-04",
+    "task": "Deposit policy announced to every client conversation (50% standard items, cash on completion for repairs); Heritage Portfolio batch 1 — 5 samples to warm leads; Friday close: five numbers, next week pre-loaded.",
+    "owner": "Daniel + Gifty",
+    "category": "admin",
+    "budget": 100,
+    "revenue": 6000,
+    "cashflow_date": "2026-12-04"
+  },
+  {
+    "date": "2026-12-05",
+    "task": "Express installs — handover-rush work fitted ahead of the Dec 20 guarantee (enclosures, replacement units, balustrades); cash on completion.",
+    "owner": "Workshop",
+    "category": "fulfilment",
+    "budget": 0,
+    "revenue": 7500,
+    "cashflow_date": "2026-12-05"
+  },
+  {
+    "date": "2026-12-06",
+    "task": "Emergency callouts only — glass replacement and window/door repairs (cash on completion); WhatsApp status posted.",
+    "owner": "Workshop",
+    "category": "fulfilment",
+    "budget": 0,
+    "revenue": 1500,
+    "cashflow_date": "2026-12-06"
+  },
+  {
+    "date": "2026-12-07",
+    "task": "Monday review #1 — five-number baseline set from real data, one experiment written down before it runs; signboard installed + Google Business Profile photos live; 5 samples sent; 2 site visits booked. ANTI-AD-WAR: confirm no public price-ad spend; rival scan logged; PROOF baseline recorded (GBP + samples + portfolio); no ad-war response to China.",
+    "owner": "Gifty + Daniel",
+    "category": "admin",
+    "budget": 0,
+    "revenue": 0,
+    "cashflow_date": null
+  },
+  {
+    "date": "2026-12-08",
+    "task": "Architect file + 26-year roster wave — 3 architect coffees with recent-work photos; roster calls (“what glass or aluminium work do you need before the year ends?”); 6 referral asks, 1 intro. SPEC-IN: pitch DS systems to be written into architects' drawings/tenders before price-cutting; hand GS1207 submittal; not just a quote.",
+    "owner": "Daniel",
+    "category": "prospecting",
+    "budget": 450,
+    "revenue": 9000,
+    "cashflow_date": "2026-12-08"
+  },
+  {
+    "date": "2026-12-09",
+    "task": "Year-end facility checklists to institutions, hotels and short-let managers; hospitality emergency-glazing pitches; Day-7 follow-up touches on all revived quotes. SPEC-IN: pitch checklists/submittals so DS is specified for institutions/hospitality ahead of tender; proof not price.",
+    "owner": "Daniel",
+    "category": "prospecting",
+    "budget": 200,
+    "revenue": 4000,
+    "cashflow_date": "2026-12-10"
+  },
+  {
+    "date": "2026-12-10",
+    "task": "CUSTOM FABRICATION CUTOFF — last day to accept custom tempered/DGU orders for pre-Christmas install; push stock-profile items hard across all five lists.",
+    "owner": "Daniel + Workshop",
+    "category": "fulfilment",
+    "budget": 150,
+    "revenue": 14000,
+    "cashflow_date": "2026-12-10"
+  },
+  {
+    "date": "2026-12-11",
+    "task": "Follow-up blitz — rule-of-three touches (day 2 / 7 / 14) on every open quote; WhatsApp status; Friday close with the scoreboard and next week's calls pre-loaded.",
+    "owner": "Daniel",
+    "category": "prospecting",
+    "budget": 100,
+    "revenue": 11000,
+    "cashflow_date": "2026-12-11"
+  },
+  {
+    "date": "2026-12-12",
+    "task": "Handover-rush weekend installs — East Legon / Cantonments / Ridge finishes before holiday guests arrive; express-turnaround premium charged.",
+    "owner": "Workshop",
+    "category": "fulfilment",
+    "budget": 0,
+    "revenue": 9500,
+    "cashflow_date": "2026-12-12"
+  },
+  {
+    "date": "2026-12-13",
+    "task": "Callouts only; organic diaspora posts prepared for the returnee window (no paid ads); WhatsApp status posted.",
+    "owner": "Workshop + Daniel",
+    "category": "fulfilment",
+    "budget": 0,
+    "revenue": 1200,
+    "cashflow_date": "2026-12-13"
+  },
+  {
+    "date": "2026-12-14",
+    "task": "Monday review #2 — five numbers, kill/double decision, one experiment; plan amended (Rule 5: it must change by mid-December); Gideon mid-month check against the scoreboard; 3 site visits done. ANTI-AD-WAR + PROOF: China/price-war scan; kill any public price ads; double proof + reviews; still private-led.",
+    "owner": "Gifty + Daniel + Gideon",
+    "category": "admin",
+    "budget": 0,
+    "revenue": 0,
+    "cashflow_date": null
+  },
+  {
+    "date": "2026-12-15",
+    "task": "Heritage Portfolio deadline — final sample batch to every remaining warm lead and past client; first 20 Google review asks live (reply within 48h). PROOF: portfolio + reviews + before/after; reply 48h; first-mover review push.",
+    "owner": "Daniel",
+    "category": "proof",
+    "budget": 150,
+    "revenue": 5500,
+    "cashflow_date": "2026-12-16"
+  },
+  {
+    "date": "2026-12-16",
+    "task": "Diaspora inspection window — free site-visit and showroom consultations for returnees inspecting builds; Price-Lock Promo live (40–50% December deposit secures Jan/Feb fabrication rates); organic posts only.",
+    "owner": "Daniel",
+    "category": "prospecting",
+    "budget": 150,
+    "revenue": 24000,
+    "cashflow_date": "2026-12-16"
+  },
+  {
+    "date": "2026-12-17",
+    "task": "Interior-designer and fit-out partner outreach — 3 designers + 2 contractors with fast-track referral commission offers; 2 proposals presented with the choice table; tick-a-box close. PRIVATE + SPEC-IN: onboard designer/fit-out partners for private referrals; get DS systems specified; fast-track commission; not public ads.",
+    "owner": "Daniel",
+    "category": "prospecting",
+    "budget": 300,
+    "revenue": 8000,
+    "cashflow_date": "2026-12-18"
+  },
+  {
+    "date": "2026-12-18",
+    "task": "Pre-holiday close push — signed invitation #1 before signatories travel; collect hard on every open balance; WhatsApp status.",
+    "owner": "Daniel",
+    "category": "prospecting",
+    "budget": 100,
+    "revenue": 45000,
+    "cashflow_date": "2026-12-18"
+  },
+  {
+    "date": "2026-12-19",
+    "task": "Express install finish line — every booked job completed ahead of the December 20 guarantee.",
+    "owner": "Workshop",
+    "category": "fulfilment",
+    "budget": 0,
+    "revenue": 12000,
+    "cashflow_date": "2026-12-19"
+  },
+  {
+    "date": "2026-12-20",
+    "task": "Express-turnaround guarantee deadline honoured; final pre-Christmas deliveries; emergency callouts.",
+    "owner": "Workshop",
+    "category": "fulfilment",
+    "budget": 0,
+    "revenue": 3000,
+    "cashflow_date": "2026-12-20"
+  },
+  {
+    "date": "2026-12-21",
+    "task": "Monday review #3 + FREEZE RULES ACTIVE — repairs and callouts only, cash on completion, no new credit sales, deposits protect January; signed invitation #2 taken with deposit. ANTI-AD-WAR: no new public price ads; no ad-war vs Chinese rivals; freeze + private + proof-led pipeline holds.",
+    "owner": "Gifty + Daniel",
+    "category": "admin",
+    "budget": 0,
+    "revenue": 30000,
+    "cashflow_date": "2026-12-21"
+  },
+  {
+    "date": "2026-12-22",
+    "task": "Final close push — last pre-holiday signings before offices wind down; Price-Lock deposits for Jan/Feb fabrication; final-balance and retention calls.",
+    "owner": "Daniel",
+    "category": "prospecting",
+    "budget": 150,
+    "revenue": 16000,
+    "cashflow_date": "2026-12-23"
+  },
+  {
+    "date": "2026-12-23",
+    "task": "Collections hard — every week-1 promise date chased; all completed work invoiced before offices close; cash-on-completion only for anything new.",
+    "owner": "Gifty",
+    "category": "admin",
+    "budget": 100,
+    "revenue": 14000,
+    "cashflow_date": "2026-12-24"
+  },
+  {
+    "date": "2026-12-24",
+    "task": "Christmas Eve — cash sweep of December collections; scoreboard month-to-date; callouts only.",
+    "owner": "Gifty",
+    "category": "admin",
+    "budget": 0,
+    "revenue": 2000,
+    "cashflow_date": "2026-12-24"
+  },
+  {
+    "date": "2026-12-25",
+    "task": "Christmas — emergency callouts only, cash on completion.",
+    "owner": "Workshop",
+    "category": "fulfilment",
+    "budget": 0,
+    "revenue": 1500,
+    "cashflow_date": "2026-12-25"
+  },
+  {
+    "date": "2026-12-26",
+    "task": "Boxing Day callouts; WhatsApp status (one real project photo, one line of offer).",
+    "owner": "Workshop",
+    "category": "fulfilment",
+    "budget": 0,
+    "revenue": 1000,
+    "cashflow_date": "2026-12-26"
+  },
+  {
+    "date": "2026-12-27",
+    "task": "Rest day — emergency line open only.",
+    "owner": "",
+    "category": "admin",
+    "budget": 0,
+    "revenue": 0,
+    "cashflow_date": null
+  },
+  {
+    "date": "2026-12-28",
+    "task": "Monday review #4 — December five-numbers totals; Gideon season re-aim from the season calendar; kill/double decisions; institutional year-end budget invoices pushed (budgets must be spent or returned). ANTI-AD-WAR + PRIVATE + SPEC-IN + PROOF re-aim: China/price-war scan; Q1 no public price ads; build private + spec-in + proof pipeline; track Chinese claims vs delivered.",
+    "owner": "Gifty + Daniel + Gideon",
+    "category": "admin",
+    "budget": 0,
+    "revenue": 18000,
+    "cashflow_date": "2026-12-30"
+  },
+  {
+    "date": "2026-12-29",
+    "task": "Signed invitation #3 taken with deposit; Google review follow-ups answered within 48h; evidence pack started. PROOF: evidence pack + GS1207 submittals + case-study + before/after + reviews + warranty; honest proof, no trash-talk.",
+    "owner": "Daniel",
+    "category": "prospecting",
+    "budget": 100,
+    "revenue": 28000,
+    "cashflow_date": "2026-12-30"
+  },
+  {
+    "date": "2026-12-30",
+    "task": "Final collections day — every unkept promise called; January cash baseline page built from receivables by age.",
+    "owner": "Gifty",
+    "category": "admin",
+    "budget": 100,
+    "revenue": 8000,
+    "cashflow_date": "2026-12-31"
+  },
+  {
+    "date": "2026-12-31",
+    "task": "New Year's Eve close — December scoreboard totals recorded; plan v2 amendment written; referral partner locked; January call list built from December data. ANTI-AD-WAR + PRIVATE + SPEC-IN + PROOF in Q1: China scan; referral partner locked; private pipeline + spec-in + proof plan; no public price-ad war.",
+    "owner": "Gifty + Daniel",
+    "category": "admin",
+    "budget": 0,
+    "revenue": 0,
+    "cashflow_date": null
+  }
 ]
