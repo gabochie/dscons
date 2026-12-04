@@ -32,6 +32,22 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_attempts_email_time ON login_attempts(email, created_at);
 
+-- Phase 4: super-admin analytics / activity audit log.
+-- Every row is server-stamped with the acting user; clients cannot spoof who acted.
+CREATE TABLE IF NOT EXISTS activity_log (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER,                              -- NULL for failed logins of unknown emails
+  user_email TEXT    NOT NULL,
+  role       TEXT    NOT NULL DEFAULT '',
+  event      TEXT    NOT NULL,                     -- login | login_failed | logout | view | open_doc | action
+  view       TEXT    NOT NULL DEFAULT '',
+  detail     TEXT    NOT NULL DEFAULT '',
+  created_at TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_activity_user_time ON activity_log(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_activity_event ON activity_log(event, created_at);
+CREATE INDEX IF NOT EXISTS idx_activity_time ON activity_log(created_at);
+
 -- Phase 2: December daily plan (one row per calendar day of activity)
 CREATE TABLE IF NOT EXISTS strategy_days (
   id             INTEGER PRIMARY KEY AUTOINCREMENT,

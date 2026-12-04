@@ -354,7 +354,11 @@ async function handleLogin(request, env, url) {
     .bind(email || "-", ip, ok ? 1 : 0)
     .run();
 
-  if (!ok) return redirect("/login/?error=1");
+  if (!ok) {
+    await recordActivity(env, { id: user ? user.id : null, email: email || "-", role: user ? user.role : "" },
+      "login_failed", "", "bad credentials");
+    return redirect("/login/?error=1");
+  }
 
   await db
     .prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?")
@@ -368,6 +372,11 @@ async function handleLogin(request, env, url) {
     .bind(await sha256(token), targetId, Math.floor(Date.now() / 1000) + WINDOW_SECONDS)
     .run();
 
+  // Log a successful login for analytics (identity server-stamped).
+  const loginRole = user && user.id === targetId ? user.role : "super_admin";
+  const loginEmail = user && user.id === targetId ? user.email : email || SHARED_EMAIL;
+  await recordActivity(env, { id: targetId, email: loginEmail, role: loginRole }, "login", "", "");
+
   const mustChange = user && user.id === targetId && user.must_change;
   return redirect(mustChange ? "/dashboard/?force_password=1" : "/dashboard/", {
     "Set-Cookie": `${SESS_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${WINDOW_SECONDS}`,
@@ -378,6 +387,8 @@ async function handleLogout(request, env) {
   const token = readCookie(request, SESS_COOKIE);
   if (token && env.dscons_db) {
     try {
+      const u = await sessionUser(env, token);
+      if (u) await recordActivity(env, u, "logout", "", "");
       await env.dscons_db
         .prepare("DELETE FROM sessions WHERE token_hash = ?")
         .bind(await sha256(token))
@@ -396,6 +407,161 @@ async function handleLogout(request, env) {
 }
 
 /* ------------------------------------------------------------------- APIs */
+
+/* --------------------------------------------- activity + analytics */
+
+// Server-side activity recorder. Never throws; identity is stamped server-side,
+// so a client can only ever log activity as itself.
+async function recordActivity(env, user, event, view, detail) {
+  try {
+    await env.dscons_db
+      .prepare(
+        `INSERT INTO activity_log (user_id, user_email, role, event, view, detail)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        user ? user.id ?? null : null,
+        user ? String(user.email || "") : "",
+        user ? String(user.role || "") : "",
+        event,
+        view || "",
+        (detail || "").slice(0, 500),
+      )
+      .run();
+  } catch (_) {
+    /* telemetry must never break the request */
+  }
+}
+
+const TRACK_EVENTS = ["view", "open_doc", "action"];
+const TRACK_STR_RE = /^[a-z0-9 _:\-\.\/#@]+$/i;
+
+async function apiTrack(request, env, user) {
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ error: "Bad origin." }, 403);
+  const body = await readJson(request);
+  const event = String(body.event || "").toLowerCase();
+  const view = String(body.view || "").slice(0, 64);
+  const detail = String(body.detail || "").slice(0, 500);
+  if (!TRACK_EVENTS.includes(event)) return json({ error: "Invalid event." }, 400);
+  if (view && !TRACK_STR_RE.test(view)) return json({ error: "Invalid view." }, 400);
+  await recordActivity(env, user, event, view, detail);
+  return json({ ok: true });
+}
+
+async function apiAnalytics(env, user) {
+  if (user.role !== "super_admin") return json({ error: "Forbidden." }, 403);
+  const db = env.dscons_db;
+
+  const users = (await db
+    .prepare(
+      `SELECT id, email, display_name, role, status, created_at, last_login_at
+         FROM users ORDER BY id`,
+    )
+    .all()).results || [];
+
+  const activity = (await db
+    .prepare(`SELECT * FROM activity_log ORDER BY id DESC LIMIT 5000`)
+    .all()).results || [];
+
+  const loginAttempts = (await db
+    .prepare(`SELECT * FROM login_attempts ORDER BY id DESC LIMIT 500`)
+    .all()).results || [];
+
+  const now = Date.now();
+  const DAY = 86400000;
+  const ts = (s) => {
+    if (!s) return 0;
+    const t = Date.parse(s.endsWith("Z") ? s : s.replace(" ", "T") + "Z");
+    return Number.isFinite(t) ? t : 0;
+  };
+  const todayStart = new Date(new Date(now).toISOString().slice(0, 10)).getTime();
+  const sevenDays = now - 7 * DAY;
+
+  // ---- per-user aggregation (identity = server-stamped; only own-activity totals exposed to admin)
+  const perUser = new Map();
+  for (const u of users) {
+    perUser.set(u.id, {
+      id: u.id, email: u.email, name: u.display_name, role: u.role, status: u.status,
+      created_at: u.created_at, last_login_at: u.last_login_at,
+      logins: 0, login_failures: 0, views: 0, opens: 0, actions: 0, total_events: 0,
+      last_activity: null, top_views: {},
+    });
+  }
+  // Failed logins for unknown emails are tracked in login_attempts, not per known user.
+  const orphanFailedLogins = loginAttempts.filter((a) => !a.ok).length;
+
+  let loginsToday = 0, logins7d = 0, eventsToday = 0, events7d = 0;
+  const activeUsers7d = new Set();
+  const viewBreakdown = {};
+  const eventBreakdown = {};
+
+  for (const a of activity) {
+    const t = ts(a.created_at);
+    eventBreakdown[a.event] = (eventBreakdown[a.event] || 0) + 1;
+    if (t >= todayStart) eventsToday += 1;
+    if (t >= sevenDays) { events7d += 1; if (a.user_id != null) activeUsers7d.add(a.user_id); }
+
+    if (a.event === "view" && a.view) viewBreakdown[a.view] = (viewBreakdown[a.view] || 0) + 1;
+
+    const p = a.user_id != null ? perUser.get(a.user_id) : null;
+    if (p) {
+      p.total_events += 1;
+      if (a.event === "login") { p.logins += 1; if (t >= todayStart) loginsToday += 1; if (t >= sevenDays) logins7d += 1; }
+      else if (a.event === "login_failed") p.login_failures += 1;
+      else if (a.event === "view") { p.views += 1; if (a.view) p.top_views[a.view] = (p.top_views[a.view] || 0) + 1; }
+      else if (a.event === "open_doc") p.opens += 1;
+      else if (a.event === "action") p.actions += 1;
+      if (!p.last_activity || t > ts(p.last_activity)) p.last_activity = a.created_at;
+    } else if (a.event === "login") {
+      if (t >= todayStart) loginsToday += 1;
+      if (t >= sevenDays) logins7d += 1;
+    }
+  }
+
+  const perUserArr = [...perUser.values()].map((p) => ({
+    ...p,
+    top_views: Object.entries(p.top_views).sort((x, y) => y[1] - x[1]).slice(0, 5)
+      .map(([view, count]) => ({ view, count })),
+  })).sort((x, y) => y.total_events - x.total_events);
+
+  // ---- recent activity feed (latest first)
+  const recent = activity.slice(0, 60).map((a) => ({
+    user_email: a.user_email, role: a.role, event: a.event, view: a.view,
+    detail: a.detail, created_at: a.created_at,
+  }));
+
+  // ---- login log: successful + failed, newest first
+  const loginLog = loginAttempts.slice(0, 60).map((a) => ({
+    email: a.email, ok: !!a.ok, created_at: a.created_at,
+  }));
+
+  const activeUsers = users.filter((u) => u.status === "active").length;
+  const byRole = { user: 0, staff_admin: 0, super_admin: 0 };
+  for (const u of users) byRole[u.role] = (byRole[u.role] || 0) + 1;
+
+  return json({
+    summary: {
+      total_users: users.length,
+      active_users: activeUsers,
+      by_role: byRole,
+      logins_today: loginsToday,
+      logins_7d: logins7d,
+      active_users_7d: activeUsers7d.size,
+      events_today: eventsToday,
+      events_7d: events7d,
+      failed_logins_total: orphanFailedLogins,
+    },
+    views_breakdown: Object.entries(viewBreakdown).sort((x, y) => y[1] - x[1])
+      .map(([view, count]) => ({ view, count })),
+    events_breakdown: eventBreakdown,
+    per_user: perUserArr,
+    recent_activity: recent,
+    login_log: loginLog,
+    generated_at: new Date(now).toISOString(),
+  });
+}
 
 async function apiPassword(request, env, user) {
   const body = await readJson(request);
@@ -720,6 +886,7 @@ export default {
         path === "/favicon.svg" ||
         path === "/api/password" ||
         path === "/api/me" ||
+        path === "/api/track" ||
         path === "/logout";
       if (!allowed) return redirect("/dashboard/?force_password=1");
     }
@@ -742,6 +909,9 @@ export default {
       if (origin && origin !== url.origin) return json({ error: "Bad origin." }, 403);
       return apiUsers(request, env, user);
     }
+    if (path === "/api/track") return apiTrack(request, env, user);
+    // Super-admin oversight: activity metadata only — never another user's workspace content.
+    if (path === "/api/analytics") return apiAnalytics(env, user);
     if (path.startsWith("/api/strategy")) {
       if ((RANK[user.role] || 0) < RANK.staff_admin) return json({ error: "Forbidden." }, 403);
       const origin = request.headers.get("origin");

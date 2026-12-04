@@ -380,6 +380,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><path d="M16.2 5.6a3.2 3.2 0 010 5.6"/><path d="M18.5 20c0-2.1-.7-3.8-1.9-5"/></svg>
       User management
     </button>
+    <button class="nav-item" data-view="analytics" data-min="super_admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+      Analytics
+    </button>
   </nav>
 
   <div class="user-card">
@@ -708,6 +712,52 @@
       </div>
     </section>
 
+    <!-- =========================================== ANALYTICS -->
+    <section class="view" data-view="analytics" data-min="super_admin" hidden>
+      <div class="view-head">
+        <h2>Analytics</h2>
+        <p>Who logged in, when and where — and how each person used their own workspace.
+           Oversight data only: no one's individual workspace content is shown, and no one can
+           open another user's dashboard. Super-admin only, enforced server-side.
+           <button class="btn" id="analyticsRefresh" style="margin-left:10px">Refresh</button></p>
+      </div>
+      <div class="stats" id="anaStats"></div>
+      <div class="panel">
+        <h3>Per user</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>User</th><th>Role</th><th>Status</th><th>Logins</th><th>Failed</th><th>Views</th><th>Opened</th><th>Actions</th><th>Last activity</th><th>Top views</th></tr>
+            </thead>
+            <tbody id="anaUsers"><tr><td colspan="10" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Views breakdown</h3>
+        <div id="anaViews"><span class="muted">Loading…</span></div>
+      </div>
+      <div class="panel">
+        <h3>Recent activity</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>When (UTC)</th><th>User</th><th>Role</th><th>Event</th><th>View</th><th>Detail</th></tr></thead>
+            <tbody id="anaFeed"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Login log</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>When (UTC)</th><th>Email</th><th>Result</th></tr></thead>
+            <tbody id="anaLogins"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="msg" id="anaMsg"></div>
+      </div>
+    </section>
+
   </div>
 
   <footer>DS Construction · Confidential · Prepared by Gideon B. Abochie, Founder, Gabochie Design · Gabochie Marketing · mkt.gabochie.com</footer>
@@ -756,7 +806,7 @@
   var TITLES = {
     overview:"Overview", presentation:"Presentation", client:"Client documents",
     december:"December plan", y2027:"2027 strategy", internal:"Internal strategy",
-    tools:"Tools", source:"Source material", admin:"User management"
+    tools:"Tools", source:"Source material", admin:"User management", analytics:"Analytics"
   };
 
   var current = "overview";
@@ -785,6 +835,8 @@
     if (typeof closeViewer === "function") closeViewer();
     if (view === "december" && typeof decLoaded !== "undefined" && !decLoaded) loadStrategy();
     if (view === "y2027" && typeof monthsLoaded !== "undefined" && !monthsLoaded) loadMonths();
+    if (view === "analytics" && typeof loadAnalytics === "function") loadAnalytics();
+    if (typeof track === "function") track("view", view);
     closeSidebar();
     window.scrollTo(0, 0);
   }
@@ -935,6 +987,32 @@
     }).then(apply).catch(function () {});
   }
 
+  /* --------------------------------------------- telemetry (analytics) */
+  // Fire-and-forget beacon. Identity is stamped server-side; client can only log as itself.
+  var TRACK_OK = /^[a-z0-9 _:\-.\/#@]+$/i;
+  function track(event, view, detail) {
+    try {
+      if (USER && USER.must_change && event !== "action") return; // don't log before pw set
+      var payload = JSON.stringify({
+        event: event,
+        view: String(view || "").slice(0, 64),
+        detail: String(detail || "").slice(0, 500)
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon("/api/track", new Blob([payload], { type: "application/json" }));
+      } else {
+        fetch("/api/track", { method: "POST", credentials: "same-origin", keepalive: true,
+          headers: { "Content-Type": "application/json" }, body: payload }).catch(function () {});
+      }
+    } catch (e) { /* telemetry never breaks the UI */ }
+  }
+  // lightweight client-side scrub + allow-list mirror of the server rule
+  function trackAction(name, detail) {
+    name = String(name || "").toLowerCase().replace(/[^a-z0-9 _:\-]/g, "").slice(0, 64);
+    if (!name) return;
+    track("action", current, name + (detail ? " · " + String(detail).slice(0, 200) : ""));
+  }
+
   /* -------------------------------------------------------- admin */
   function show(el, text, ok) { el.className = "msg " + (ok ? "ok" : "err"); el.innerHTML = text; }
   function hide(el) { el.className = "msg"; el.innerHTML = ""; }
@@ -999,16 +1077,17 @@
     if (act === "update") {
       var sel = document.querySelector('select[data-id="' + id + '"]');
       api("/api/users", { method:"POST", body: JSON.stringify({ action:"update", id:id, role:sel.value }) })
-        .then(function (x) { show(msg, x.ok ? "Role updated." : esc(x.j.error || "Failed."), x.ok); if (x.ok) loadUsers(); });
+        .then(function (x) { if (x.ok) trackAction("role_change", id + " -> " + sel.value); show(msg, x.ok ? "Role updated." : esc(x.j.error || "Failed."), x.ok); if (x.ok) loadUsers(); });
     } else if (act === "disable" || act === "enable") {
       if (act === "disable" && !confirm("Disable this account? They will be signed out immediately.")) return;
       api("/api/users", { method:"POST", body: JSON.stringify({ action:"update", id:id, status: act === "disable" ? "disabled" : "active" }) })
-        .then(function (x) { show(msg, x.ok ? (act === "disable" ? "Account disabled." : "Account enabled.") : esc(x.j.error || "Failed."), x.ok); if (x.ok) loadUsers(); });
+        .then(function (x) { if (x.ok) trackAction(act, id); show(msg, x.ok ? (act === "disable" ? "Account disabled." : "Account enabled.") : esc(x.j.error || "Failed."), x.ok); if (x.ok) loadUsers(); });
     } else if (act === "reset") {
       if (!confirm("Reset this account's password? They will be signed out and must use the new password.")) return;
       api("/api/users", { method:"POST", body: JSON.stringify({ action:"reset", id:id }) })
         .then(function (x) {
           if (!x.ok) { show(msg, esc(x.j.error || "Failed."), false); return; }
+          trackAction("reset_password", id);
           show(msg, 'New password (share it once, they must change it at next login): <span class="pw">' + esc(x.j.password) + "</span>", true);
         });
     }
@@ -1039,6 +1118,7 @@
     };
     api("/api/users", { method:"POST", body: JSON.stringify(body) }).then(function (x) {
       if (!x.ok) { show(msg, esc(x.j.error || "Failed to create account."), false); return; }
+      trackAction("create_user", body.role);
       show(msg, x.j.password
         ? 'Account created. Temporary password — share it once: <span class="pw">' + esc(x.j.password) + "</span>"
         : "Account created with the password you set.", true);
@@ -1135,6 +1215,7 @@
     }).then(function (x) {
       if (!x.ok) { show(msg, esc((x.j && x.j.error) || "Failed."), false); return; }
       hide(msg);
+      trackAction("day_status", sel.getAttribute("data-id") + " -> " + sel.value);
       loadStrategy();
     }).catch(function () { show(msg, "Network error — try again.", false); });
   });
@@ -1161,6 +1242,7 @@
         if (!x.ok) { show(msg, esc((x.j && x.j.error) || "Failed to save."), false); return; }
         decEditId = null;
         hide(msg);
+        trackAction("day_edit", body.id);
         loadStrategy();
       }).catch(function () { show(msg, "Network error — try again.", false); });
     }
@@ -1260,6 +1342,7 @@
       }).then(function (x) {
         if (!x.ok) { show(msg, esc((x.j && x.j.error) || "Failed."), false); return; }
         hide(msg);
+        trackAction(act === "approve" ? "month_approve" : "month_draft", id);
         loadMonths();
       }).catch(function () { show(msg, "Network error — try again.", false); });
       return;
@@ -1278,10 +1361,83 @@
         if (!x.ok) { show(msg, esc((x.j && x.j.error) || "Failed to save."), false); return; }
         monthEditId = null;
         hide(msg);
+        trackAction("month_edit", id);
         loadMonths();
       }).catch(function () { show(msg, "Network error — try again.", false); });
     }
   });
+
+  /* --------------------------------------------- super-admin analytics */
+  var analyticsLoaded = false;
+  var EVENT_LABEL = { login:"Login", login_failed:"Login failed", logout:"Logout",
+    view:"View", open_doc:"Opened doc", action:"Action" };
+
+  function loadAnalytics() {
+    var msg = document.getElementById("anaMsg");
+    api("/api/analytics").then(function (x) {
+      if (!x.ok) { if (msg) show(msg, esc((x.j && x.j.error) || "Failed to load analytics."), false); return; }
+      renderAnalytics(x.j);
+      analyticsLoaded = true;
+    }).catch(function () { if (msg) show(msg, "Network error — try again.", false); });
+  }
+
+  function roleTag(r) {
+    var map = { user:"User", staff_admin:"Staff admin", super_admin:"Super admin" };
+    return '<span class="tag">' + esc(map[r] || r || "—") + "</span>";
+  }
+
+  function renderAnalytics(j) {
+    var s = j.summary || {};
+    var byRole = s.by_role || {};
+    document.getElementById("anaStats").innerHTML =
+      statCard("Total accounts", s.total_users || 0) +
+      statCard("Active", s.active_users || 0) +
+      statCard("Roles", (byRole.user || 0) + "u · " + (byRole.staff_admin || 0) + "s · " + (byRole.super_admin || 0) + "a", "",
+        "user · staff · super") +
+      statCard("Logins today", s.logins_today || 0) +
+      statCard("Logins · 7d", s.logins_7d || 0, "gold") +
+      statCard("Active users · 7d", s.active_users_7d || 0) +
+      statCard("Events · 7d", s.events_7d || 0);
+
+    // per-user
+    var users = j.per_user || [];
+    document.getElementById("anaUsers").innerHTML = users.map(function (u) {
+      var top = (u.top_views || []).map(function (t) { return esc(t.view) + " (" + t.count + ")"; }).join(", ");
+      var statusTag = u.status === "active" ? '<span class="tag ok">Active</span>' : '<span class="tag bad">Disabled</span>';
+      return "<tr>" +
+        "<td><b>" + esc(u.name || u.email) + "</b><br><span class=\"muted\">" + esc(u.email) + "</span></td>" +
+        "<td>" + roleTag(u.role) + "</td><td>" + statusTag + "</td>" +
+        "<td>" + (u.logins || 0) + "</td><td>" + (u.login_failures || 0) + "</td>" +
+        "<td>" + (u.views || 0) + "</td><td>" + (u.opens || 0) + "</td><td>" + (u.actions || 0) + "</td>" +
+        "<td class=\"muted\">" + esc((u.last_activity || u.last_login_at || "never").slice(0, 19)) + "</td>" +
+        "<td style=\"font-size:11.5px;color:var(--sand)\">" + (top || "—") + "</td></tr>";
+    }).join("") || '<tr><td colspan="10" class="muted">No accounts yet.</td></tr>';
+
+    // views breakdown
+    var views = j.views_breakdown || [];
+    document.getElementById("anaViews").innerHTML = views.length
+      ? '<div style="display:flex;flex-wrap:wrap;gap:8px">' + views.map(function (v) {
+          return '<span class="tag" style="padding:5px 11px">' + esc(v.view) + " · " + v.count + "</span>";
+        }).join("") + "</div>"
+      : '<span class="muted">No view activity recorded yet.</span>';
+
+    // recent activity feed
+    document.getElementById("anaFeed").innerHTML = (j.recent_activity || []).map(function (a) {
+      return "<tr><td class=\"muted\">" + esc((a.created_at || "").slice(0, 19)) + "</td>" +
+        "<td>" + esc(a.user_email || "—") + "</td><td>" + roleTag(a.role) + "</td>" +
+        "<td>" + esc(EVENT_LABEL[a.event] || a.event) + "</td>" +
+        "<td>" + esc(a.view || "—") + "</td><td class=\"muted\" style=\"font-size:11.5px\">" + esc(a.detail || "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="6" class="muted">No activity yet.</td></tr>';
+
+    // login log
+    document.getElementById("anaLogins").innerHTML = (j.login_log || []).map(function (a) {
+      return "<tr><td class=\"muted\">" + esc((a.created_at || "").slice(0, 19)) + "</td><td>" + esc(a.email) + "</td>" +
+        "<td>" + (a.ok ? '<span class="tag ok">OK</span>' : '<span class="tag bad">Failed</span>') + "</td></tr>";
+    }).join("") || '<tr><td colspan="3" class="muted">No logins recorded.</td></tr>';
+  }
+
+  var anaRefresh = document.getElementById("analyticsRefresh");
+  if (anaRefresh) anaRefresh.addEventListener("click", loadAnalytics);
 
   /* ---------------------------------------------------- embedded viewer */
   var viewerEl = document.getElementById("viewer");
@@ -1295,6 +1451,7 @@
     frame.src = url;
     viewerEl.hidden = false;
     document.getElementById("viewerClose").focus();
+    track("open_doc", current, (title || url).slice(0, 120) + " · " + String(url).slice(0, 160));
   }
 
   function closeViewer() {
