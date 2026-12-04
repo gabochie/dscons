@@ -185,3 +185,52 @@ DS Construction has deployed a rebuilt website (contradicting the §6.1 findings
 ---
 
 *Companion documents: `03-solutions-action-plan-internal.md` (prioritised fixes & 90-day plan), `07-web-vendor-collaboration.md` (working modus operandi with the client's web developer) and `README.md` (project index).*
+
+
+---
+
+## 9. ADDENDUM (4 December 2026): China / Chinese-funded competition — updated read & response
+
+**Status:** *Update. New strategic addition, not a re-scoring. My web search failed; I could not verify current (Dec-2026) Ghana ad spend, the exact number/names of Chinese glazing firms in Ghana, or today's FX/import economics. What follows is structural inference + repo evidence + the premise supplied on the engagement (Chinese glazing firms infiltrating and running heavy Facebook→WhatsApp ad campaigns). Verify locally (tender losses, FB/WhatsApp groups, supplier prices).*
+
+### 9.1 The premise is plausible — but it is THREE layers, not one threat
+1. **Commodity infiltration.** China floods Ghana with cheap **aluminium profiles, glass, hardware, seals**, and **ready-made units** via importers/distributors; "made in China" kits. Compresses material cost *and* competes with low-end locals.
+2. **Chinese-funded / Chinese-owned sellers in Ghana.** Local entities on **in-house + imported** kit, aggressive pricing. Strong in commodity/low-end; weaker in **local after-sales, snagging, warranty, dispute resolution, collections, Ghana Building Code responsibility**; struggle in **commercial/façade + institutional** where trust rules.
+3. **Ad capital.** Heavy **Facebook→WhatsApp** spend beating you to the inbox and flooding leads with price shoppers. Raises your CAC; **does not** force you to accept worse work or lose qualified clients *if you don't enter that fight*.
+
+The killer combination is **1 + 2 + 3** hitting a mid-tier local already thin on margins, reviews, quote speed, and systems. **That is the trap.**
+
+### 9.2 Correction to T5 — sharpen it (repo already named the bottom; China makes it sharper)
+- Existing threat **T5 "informal price-cutting fabricators"** stands. **Add:** *"+ Chinese-funded / Chinese-owned sellers + commodity infiltration + ad capital."* Same axis (price-cutting), now better capitalized and ad-funded.
+- Existing concern *"material/cost inflation squeezing margins"* — note China can also **compress** material cost; that pressure is **two-sided**, not only inflation. The repo's own answer (local material floor + FX buffer + 14-day price-lock + import-duty awareness) applies.
+
+### 9.3 Correction to the earlier ads recommendations — reconcile with the China reality
+- §6.1/§6.2 suggested **WhatsApp-first CTAs + GA4 + Meta pixel** and noted **no evidence of Google/Meta ads**; §7-O1 listed **"AI-enabled low-cost marketing (WhatsApp funnels, AI content)"**; `leadgenstrat` *also* listed **public price Facebook ads** options.
+- **Internal rule elsewhere stands:** `internal/13-emergency-sales-strategy` = **no paid ads before Day 90** (and no-ads-in-December-style discipline); `leadgenstrat` recommends **private, no-public-ads, pay-per-introduction**.
+- **Unified stance (this update):** **WhatsApp-first *delivery* + strict qualification + auto-response + follow-up SOP + measurement — YES. Public *price-advertising war* vs. better-capitalized Chinese rivals — NO.** Joining that war fights China on its home turf. (If advertising at all, advertise **trust/spec/speed/local guarantee + proof** to a **qualified** audience; optimize **CAC-to-won-margin**, not clicks; private channels preferred.)
+
+### 9.4 The real moat — and what NOT to do
+**Product commoditizes; trust/spec/service/responsibility does not.** A Chinese seller can ship a unit cheaper; it cannot guarantee local **measurement accuracy, Ghana-code compliance, snagging, warranty, local after-sales, collections, dispute resolution, or responsible contracting** with a local presence and a track record.
+- **Do NOT:** chase lowest price; run public price-ad war; advertise "cheapest"; neglect proof/reviews; stay slow on quotes; accept missed dates; leave enquiries un-qualified/un-logged; hide import/Cedi exposure.
+- **Do NOT confuse layers:** you can **source Chinese kit** (profiles/glass/hardware) **and still win locally** — source China, keep local trust. You don't have to out-spend China to not lose to it.
+
+### 9.5 Response plan (already half-present in this repo; point it at this threat)
+1. **Stop fighting price on Facebook→WhatsApp.** Audit ad spend; move from public price ads to **private, qualified, proof-led** acquisition. (Aligns with `internal/13`.)
+2. **Spec-in upstream.** Get systems **specified into architects' drawings/tenders before price-cutting.** (`DS workspace` + glazing RevOps spec-in; `glaze.gabochie` Architectural Sales & Specification Partner.)
+3. **Prove it.** GBP + real reviews + case studies + before/after + **GS1207 technical submittals** + warranties; **first-mover on reviews** (§7 O3); reply within 48h.
+4. **Make trust operational.** 48h quotes; **express turnaround; no missed dates**; itemized BOQ; no hidden changes; **FX hedging + 14-day price-lock; mobilization + retention**; local material floor.
+5. **After-sales + retention + maintenance** recurring revenue Chinese one-off sellers can't match.
+6. **Use execution infrastructure.** This workspace + **RevOps CRM / stage gates** + **auto submittal PDF** + **WhatsApp/email automation** + **BOQ pricing calc (glass wastage + FX buffer + margin)** + private pipeline + December/2027 (`internal/13`, `client/06`, `internal/2027-strategy.json`, `glaze.gabochie`). Speed + discipline + proof beats ad spend.
+7. **Watch + expose honestly.** Track Chinese rivals' claims vs. delivered reality (rework, delays, no local service, disputes); don't trash-talk — show your delivered result.
+
+### 9.6 Scenario (not prophecy) — two-tier squeeze with a hollowed middle
+- **Bottom (informal + price-only locals) crushed** by cheap Chinese kit + Chinese-funded sellers + ad capital; ad war → race to zero; CAC rises; clicks → dead WhatsApp leads (§7b notes enquiries that "quietly die"). Cheap wins the invoice, not satisfaction.
+- **Middle (decent locals who can't match ad spend but can't yet match spec/trust) squeezed from both sides.** *(This repo's own position.)*
+- **Top (in-house + proven + local + private + spec-led) wins by NOT fighting on that battlefield.**
+- **Net:** revenue moves to service + trust + speed + proof + responsibility + retention. (This repo's own §7 finding, sharpened.)
+
+### 9.7 Honest caveats
+- Not verified current China-in-Ghana facts; structural inference, your observation, your repo. My web search failed.
+- Outcome depends on Chinese rivals' real after-sales + Ghana customs/import policy; if Chinese sellers *also* deliver local reliability, pressure on trust rises — which is exactly why the **local + responsible + proof** moat matters.
+- Position **against price + ad war**, not against every Chinese product; some Chinese inputs can *lower your own costs*.
+- Earlier sections (incl. §6 ads suggestions, historical ©2022 baseline, 7b) retained for history; **this addendum supersedes on the ads question.**
