@@ -36,7 +36,15 @@ Dry season = peak build window. Developers and homeowners lock budgets now to st
 ## Risk watch
 - **"We'll decide in January"** → cost-of-waiting frame: dry-season slots fill; price lists rise Q1. Offer a December-only slot reservation (no deposit beyond standard).
 - **"We'll use our own staff"** → Path B (in-house engine build) turns this into revenue, not loss.
-- **GRA/visibility fear** → lead with Option D (private, no public ads, no tracking). Never pitch ads before Day 90.
+- **GRA/visibility fear** → lead with Option D (private, no public ads, no tracking). Never pitch ads before Day 90. **Never pitch ads ever in this plan — anti-ad-war.**
+
+**China note (cross-ref `internal/02-marketing-audit-full.md` §9 + `internal/december-plan.json`):** Chinese/Chinese-funded glazing rivals run heavy public price-ads. **Do NOT enter a public price-ad war.** Win on the moat: in-house fab + local + 26-yr trust + spec-in + speed + proof + after-sales. China scan + anti-ad-war check on each Monday review. The four explicit pillars below are non-negotiables in BOTH the client plan and the operational plan.
+
+## Four pillars vs. China (explicit, additive — no number changes)
+- **ANTI-AD-WAR** — no paid public price ads; no ad-war vs Chinese/Chinese-funded rivals; audit ad spend; log rival scan; if any ads ever: trust-led + proof to qualified audience, never price war, measure CAC-to-won-margin. (Matches `internal/13`, `client/04`, §9.3.)
+- **PRIVATE** — route everything through private channels: 48h site visits + Heritage Portfolio in hand + Klagon signboard + GBP proof + private WhatsApp + 3 referral asks/week + pay-per-intro + interior-designer/fit-out partners; **"GRA/visibility fear → Option D private, no public ads, no tracking."** Not public ads.
+- **SPEC-IN** — get DS systems **specified into architects' drawings/tenders before price-cutting**; hand GS1207 submittal; choice-table close; preferred-sub; proposal before tender. You don't lose price wars; you win specification.
+- **PROOF** — Heritage Portfolio + Klagon + GBP + real reviews + case studies + before/after + GS1207 + warranty; first-mover on reviews; reply 48h; proof not price; honest proof, not trash-talk on Chinese rivals.
 
 ## Daily non-negotiable checklist
 - [ ] Check enquiries (calls + WhatsApp + email) by 9:00
