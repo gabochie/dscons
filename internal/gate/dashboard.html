@@ -307,6 +307,48 @@
   }
   .pw-box .pw-foot { margin-top:12px; font-size:11.5px; color:var(--muted); line-height:1.5; }
 
+  .nav-help { margin-top:8px; padding-top:8px; border-top:1px solid var(--line); }
+
+  /* --------------------------------------------------- interactive tour */
+  .tour-overlay {
+    position:fixed; inset:0; z-index:80; background:rgba(4,7,10,.74);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .tour-overlay[hidden] { display:none; }
+  .tour-card {
+    width:100%; max-width:460px; background:var(--side); color:var(--ivory);
+    border:1px solid var(--gold2); border-radius:12px; padding:22px 22px 18px;
+    box-shadow:0 24px 70px rgba(0,0,0,.5);
+  }
+  .tour-card .t-kick { font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+  .tour-card h3 { font-family:"Marcellus",serif; font-size:19px; letter-spacing:.02em; margin-bottom:9px; }
+  .tour-card p { font-size:13.5px; color:var(--sand); line-height:1.65; }
+  .tour-card .t-foot { margin-top:16px; font-size:11px; color:var(--muted); }
+  .tour-dots { display:flex; gap:5px; margin-top:14px; }
+  .tour-dots i { width:6px; height:6px; border-radius:50%; background:var(--line); display:block; }
+  .tour-dots i.on { background:var(--gold); }
+  .tour-actions { display:flex; align-items:center; gap:9px; margin-top:16px; }
+  .tour-actions .btn { padding:9px 14px; font-size:12px; }
+  .tour-actions .spacer { margin-left:auto; }
+  .tour-highlight { position:relative; z-index:79; outline:2px solid var(--gold); outline-offset:3px; border-radius:8px; box-shadow:0 0 0 9999px rgba(4,7,10,.55); }
+
+  /* --------------------------------------------------- help view */
+  .help-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  @media(max-width:820px){ .help-grid { grid-template-columns:1fr; } }
+  .help-card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .help-card h3 { font-family:"Marcellus",serif; font-size:15.5px; letter-spacing:.02em; color:var(--ivory); margin-bottom:8px; }
+  .help-card p, .help-card li { font-size:12.5px; color:var(--sand); line-height:1.65; }
+  .help-card ul { margin:6px 0 0 16px; }
+  .help-card .muted { color:var(--muted); }
+  .help-role { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold2); }
+  table.matrix { width:100%; border-collapse:collapse; font-size:12px; }
+  table.matrix th, table.matrix td { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  table.matrix th { color:var(--ivory); background:rgba(255,255,255,.03); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; }
+  table.matrix td.yes { color:#8fc9a0; } table.matrix td.no { color:#8b9299; }
+  kbd { background:#0a0e13; border:1px solid var(--line); border-radius:4px; padding:1px 6px; font:11px/1.4 ui-monospace,Consolas,monospace; color:var(--ivory); }
+  .help-faq dt { color:var(--ivory); font-weight:600; margin-top:10px; font-size:12.5px; }
+  .help-faq dd { color:var(--sand); margin:4px 0 0 0; font-size:12.5px; line-height:1.6; }
+
   .scrim { display:none; }
 
   /* ---------------------------------------------------- responsive */
@@ -384,6 +426,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
       Analytics
     </button>
+
+    <div class="nav-help" data-min="user">
+      <a class="nav-item" data-view="help" data-min="user" title="Help &amp; documentation (press ?)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.3"/><circle cx="12" cy="17.4" r=".6" fill="currentColor" stroke="none"/></svg>
+        Help &amp; docs
+      </a>
+    </div>
   </nav>
 
   <div class="user-card">
@@ -712,6 +761,16 @@
       </div>
     </section>
 
+    <!-- =========================================== HELP & DOCS -->
+    <section class="view" data-view="help" data-min="user" hidden>
+      <div class="view-head">
+        <h2>Help &amp; documentation</h2>
+        <p>Everything you need to get the most out of your workspace. Press <kbd>?</kbd> anywhere to open this.
+           <button class="btn" id="helpTour" style="margin-left:10px">Take the tour</button></p>
+      </div>
+      <div id="helpBody"></div>
+    </section>
+
     <!-- =========================================== ANALYTICS -->
     <section class="view" data-view="analytics" data-min="super_admin" hidden>
       <div class="view-head">
@@ -806,7 +865,7 @@
   var TITLES = {
     overview:"Overview", presentation:"Presentation", client:"Client documents",
     december:"December plan", y2027:"2027 strategy", internal:"Internal strategy",
-    tools:"Tools", source:"Source material", admin:"User management", analytics:"Analytics"
+    tools:"Tools", source:"Source material", admin:"User management", analytics:"Analytics", help:"Help & docs"
   };
 
   var current = "overview";
@@ -892,10 +951,10 @@
     var quick = document.getElementById("quick");
     var links = [
       { href:"/presentation/", t:"Open the deck", s:"14-slide client presentation",
-        i:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.2l5 2.3-5 2.3z"/>' },
-      { href:"/workspace/", t:"Document portal", s:"All files in one index",
-        i:'<path d="M4 5h16M4 12h16M4 19h10"/>' }
+        i:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8.2l5 2.3-5 2.3z"/>' }
     ];
+    if (mine >= RANK.staff_admin) links.push({ href:"/workspace/", t:"Document portal", s:"All files in one index",
+      i:'<path d="M4 5h16M4 12h16M4 19h10"/>' });
     if (mine >= RANK.staff_admin) links.push({ href:"/tools/cash-sprint/", t:"Cash Sprint Board",
       s:"Scoreboard · debtors · quotes", i:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' });
     if (mine >= RANK.super_admin) links.push({ href:"#/admin", t:"Manage users", s:"Create, disable, reset",
@@ -916,6 +975,12 @@
       setupWelcome(u.role);
       document.getElementById("pwOverlay").classList.add("on");
       setTimeout(function () { document.getElementById("pw0").focus(); }, 60);
+    }
+    // First-run interactive tour — only once, not while the password overlay is open.
+    var forcePw = !!u.must_change || new URLSearchParams(location.search).get("force_password") === "1";
+    var pwOverlayOn = document.getElementById("pwOverlay").classList.contains("on");
+    if (!forcePw && !pwOverlayOn && typeof startTour === "function" && !tourSeen()) {
+      setTimeout(function () { startTour(); }, 700);
     }
     go((location.hash || "").replace(/^#\//, "") || "overview", true);
     if (u.role === "super_admin") loadUsers();
@@ -1485,6 +1550,230 @@
       : (a.textContent || "").trim().replace(/\s+/g, " ").slice(0, 90);
     openViewer(href, title);
   });
+  /* ===================================================== HELP & TOUR ===================================================== */
+
+  /* ---------- in-app Help & documentation view (#/help), role-aware ---------- */
+  var HELP = {
+    user: {
+      role: "User",
+      blurb: "You have read-only access to the engagement's presentation and client documents.",
+      start: [
+        "Go to <b>Overview</b> — your role summary + quick actions.",
+        "Open <b>Presentation</b> (the 14-slide deck) or <b>Client documents</b>; everything reads inside this workspace.",
+        "Nothing you can do here changes data. Contact your workspace super admin for anything else."
+      ]
+    },
+    staff_admin: {
+      role: "Staff admin",
+      blurb: "Everything a user sees, plus internal strategy, tools, the document portal and the sales plans.",
+      start: [
+        "Adds <b>Internal strategy</b>, <b>Tools</b> (Cash Sprint Board), <b>Source material</b>, <b>Document portal</b>.",
+        "<b>December plan</b>: tick days off (planned/done/skipped); totals update. You can't edit plan content.",
+        "<b>2027 strategy</b>: read the year; approving/editing months is super-admin only."
+      ]
+    },
+    super_admin: {
+      role: "Super admin",
+      blurb: "Everything staff sees, plus user management and super-admin analytics.",
+      start: [
+        "<b>User management</b>: create accounts, set roles, disable, reset passwords, generate temp passwords.",
+        "<b>Analytics</b>: who logged in, when/where, and how each person used their own workspace (metadata only — no one's workspace content; no cross-user access).",
+        "Edit content in <b>December plan</b> + <b>approve/edit</b> in <b>2027 strategy</b>."
+      ]
+    }
+  };
+
+  function helpBody() {
+    var role = (USER && USER.role) || "user";
+    var h = HELP[role] || HELP.user;
+    var staff = (RANK[role] || 0) >= RANK.staff_admin;
+    var sup = role === "super_admin";
+
+    var html = "";
+    // getting started
+    html += '<div class="help-card" style="margin-bottom:14px">' +
+      '<div class="help-role">You are signed in as</div><h3>' + esc(LABEL[role] || h.role) + "</h3>" +
+      "<p>" + h.blurb + "</p><ul>" + h.start.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ul>" +
+      '<div class="tour-actions"><button class="btn primary" id="helpTour2">Take the tour</button></div></div>';
+
+    // what opens inside + shell basics
+    html += '<div class="help-grid">' +
+      '<div class="help-card"><h3>Nothing opens outside</h3><p>Every card, document, tool and presentation opens <b>inside this dashboard</b> in a viewer. <kbd>Esc</kbd> or ✕ returns; a <b>← Dashboard</b> pill brings you back. Ctrl/Cmd-click still opens a new tab.</p></div>' +
+      '<div class="help-card"><h3>The sidebar is your scope</h3><p>Navigation is filtered to your role; you only see what you can open. <b>Help &amp; docs</b> is always here; press <kbd>?</kbd> anywhere (not while typing) to open it.</p></div>' +
+      '<div class="help-card"><h3>Your account</h3><p>Change your own password any time (Settings are in <b>User management</b> for super admins; you can reset via the forced screen). Sessions last 12 hours; 5 failed logins = 15-minute lockout. <b>Sign out</b> bottom-left.</p></div>' +
+      '<div class="help-card"><h3>Privacy &amp; isolation</h3><p>Your workspace is private. No one can open another user\'s dashboard. Super admin sees <b>activity metadata only</b>, never anyone\'s workspace content. No public ads. (See Docs.)</p></div>' +
+      "</div>";
+
+    // access matrix
+    html += '<div class="help-card" style="margin-top:14px"><h3>Access matrix</h3>' +
+      '<table class="matrix"><thead><tr><th>Capability</th><th>User</th><th>Staff admin</th><th>Super admin</th></tr></thead><tbody>' +
+      [
+        ["Overview + Presentation + client docs",1,1,1],
+        ["Open inside dashboard (embedded viewer)",1,1,1],
+        ["Internal strategy docs",0,1,1],
+        ["Tools (Cash Sprint Board)",0,1,1],
+        ["Source material",0,1,1],
+        ["Document portal (/workspace/)",0,1,1],
+        ["December plan — read + tick",0,1,1],
+        ["December plan — edit content",0,0,1],
+        ["2027 strategy — read",0,1,1],
+        ["2027 strategy — approve / edit",0,0,1],
+        ["User management",0,0,1],
+        ["Analytics (activity metadata)",0,0,1],
+        ["Open another user's workspace",0,0,0],
+      ].map(function (r) {
+        return "<tr><td>" + r[0] + "</td>" +
+          '<td class="' + (r[1]?"yes":"no") + '">' + (r[1]?"✓":"—") + "</td>" +
+          '<td class="' + (r[2]?"yes":"no") + '">' + (r[2]?"✓":"—") + "</td>" +
+          '<td class="' + (r[3]?"yes":"no") + '">' + (r[3]?"✓":"—") + "</td></tr>";
+      }).join("") +
+      "</tbody></table>" +
+      '<p class="muted" style="margin-top:8px">Enforced on every request server-side; hiding a link is not access control.</p></div>';
+
+    // documentation
+    html += '<div class="help-card" style="margin-top:14px"><h3>Documentation &amp; product info</h3><ul>' +
+      '<li><b>Presentation</b> — 14-slide deck.</li>' +
+      '<li><b>Client documents</b> — decision guide, offer, audit, 30-day, Option D, Heritage Portfolio, PDFs.</li>' +
+      (staff ? '<li><b>Internal strategy</b> — confidential; staff/super only.</li><li><b>Document portal (/workspace/)</b> — everything in one index.</li><li><b>Source material</b> — originals as received.</li>' : "") +
+      (sup ? '<li><b>Product/meta</b> — App Concept, Phase-1 Build Spec, Sales-System design (internal).</li>' : "") +
+      "</ul></div>";
+
+    // keyboard shortcuts (only ones actually implemented)
+    html += '<div class="help-card" style="margin-top:14px"><h3>Keyboard shortcuts</h3><ul>' +
+      '<li><kbd>?</kbd> open Help &amp; docs</li>' +
+      '<li><kbd>Esc</kbd> close the document viewer / skip the tour</li>' +
+      "</ul><p class=\"muted\">Shortcuts are disabled while typing in a field.</p></div>";
+
+    // FAQ
+    html += '<div class="help-card" style="margin-top:14px"><h3>FAQ</h3><dl class="help-faq">' +
+      [
+        ["How do I get access?","Invite-only. A super admin creates your account and picks your role. No self-signup."],
+        ["First login?","You're asked to set your own password (10+ chars) before anything else, then land on your Overview."],
+        ["What does my role let me see?","See the access matrix above; it's enforced server-side."],
+        ["Can a super admin see my workspace?","No. Super admin gets <b>activity metadata</b> (who/what/when) only — never your workspace content; no one can open another user's dashboard."],
+        ["Is anything paid advertised here?","No. Private workspace; no paid ads / no tracking pixels."],
+        ["Who do I ask for help?","Your workspace <b>super admin</b>."]
+      ].map(function (qa) { return "<dt>" + qa[0] + "</dt><dd>" + qa[1] + "</dd>"; }).join("") +
+      "</dl></div>";
+
+    return html;
+  }
+
+  function renderHelp() {
+    var el = document.getElementById("helpBody");
+    if (!el) return;
+    el.innerHTML = helpBody();
+    var a = document.getElementById("helpTour"); if (a) a.addEventListener("click", startTour);
+    var b = document.getElementById("helpTour2"); if (b) b.addEventListener("click", startTour);
+  }
+
+  /* ---------- interactive first-run tour (role-aware, skippable, replayable) ---------- */
+  var tourActive = false, tourStep = 0, tourSteps = [];
+
+  function tourSeen() { try { return localStorage.getItem("ds_tour_done") === "1"; } catch (e) { return false; } }
+  function setTourSeen(v) { try { localStorage.setItem("ds_tour_done", v ? "1" : ""); } catch (e) {} }
+
+  function buildTourSteps() {
+    var role = (USER && USER.role) || "user";
+    var staff = (RANK[role] || 0) >= RANK.staff_admin;
+    var sup = role === "super_admin";
+    var steps = [
+      { title: "Welcome to your workspace", kick: "You're signed in as " + esc(LABEL[role] || role),
+        body: "This is a private, role-based dashboard. Nothing here is public. Let me show you around — it takes 20 seconds. You can skip anytime.", sel: null },
+      { title: "The sidebar is your scope", kick: "Navigation",
+        body: "Only what your role can open is shown. <b>Help &amp; docs</b> is always available; press <kbd>?</kbd> anytime.", sel: "#nav" },
+      { title: "Start on your Overview", kick: "Home",
+        body: "Your role summary, quick actions, and (where allowed) strategy shortcuts.", sel: '.nav-item[data-view="overview"]', view: "overview" },
+      { title: "Presentation & client documents", kick: "Read inside",
+        body: "The 14-slide deck and the client pack. Everything opens <b>inside</b> this dashboard; <kbd>Esc</kbd> returns.", sel: '.nav-item[data-view="presentation"]', view: "presentation" }
+    ];
+    if (staff) {
+      steps.push(
+        { title: "Internal strategy + tools", kick: "Staff", body: "Confidential docs, the <b>Cash Sprint Board</b>, source material, and the <b>Document portal</b>.", sel: '.nav-item[data-view="internal"]', view: "internal" },
+        { title: "Sales plans", kick: "Staff", body: "<b>December plan</b> (tick days) + <b>2027 strategy</b>." + (sup ? " You can edit content + approve months." : " Reading + ticking; editing is super-admin."), sel: '.nav-item[data-view="december"]', view: "december" }
+      );
+    }
+    if (sup) {
+      steps.push(
+        { title: "User management + Analytics", kick: "Super admin", body: "Create/role/disable/reset accounts, and super-admin <b>Analytics</b> (metadata only; no one's workspace content; no cross-user access).", sel: '.nav-item[data-view="admin"]', view: "admin" }
+      );
+    }
+    steps.push(
+      { title: "Help & documentation", kick: "Always here", body: "Getting started, access matrix, FAQ, shortcuts, and links to everything. Replay this tour anytime.", sel: '.nav-item[data-view="help"]', view: "help" },
+      { title: "You're all set", kick: "Done", body: "That's the tour. You can replay it from <b>Help &amp; docs</b>. Nothing here is public; your workspace is private.", sel: null }
+    );
+    return steps;
+  }
+
+  function clearHighlight() {
+    var els = document.querySelectorAll(".tour-highlight");
+    for (var i = 0; i < els.length; i++) els[i].classList.remove("tour-highlight");
+  }
+
+  function renderTour() {
+    var s = tourSteps[tourStep];
+    if (!s) { endTour(true); return; }
+    var ov = document.getElementById("tour");
+    clearHighlight();
+    if (s.view) { try { go(s.view); } catch (e) {} }
+    if (s.sel) {
+      var target = document.querySelector(s.sel);
+      if (target) { target.classList.add("tour-highlight"); try { target.scrollIntoView({ block:"center" }); } catch (e) {} }
+    }
+    var dots = tourSteps.map(function (_, i) { return '<i class="' + (i === tourStep ? "on" : "") + '"></i>'; }).join("");
+    var last = tourStep === tourSteps.length - 1;
+    ov.querySelector(".tour-card").innerHTML =
+      '<div class="t-kick">' + (s.kick || "Tour") + " · " + (tourStep + 1) + "/" + tourSteps.length + "</div>" +
+      "<h3>" + s.title + "</h3><p>" + s.body + "</p>" +
+      '<div class="tour-dots">' + dots + "</div>" +
+      '<div class="tour-actions">' +
+        '<button class="btn" id="tourSkip">Skip</button>' +
+        '<span class="spacer"></span>' +
+        (tourStep > 0 ? '<button class="btn" id="tourBack">Back</button>' : "") +
+        '<button class="btn primary" id="tourNext">' + (last ? "Done" : "Next") + "</button>" +
+      "</div><div class=\"t-foot\">Esc to exit · replay from Help &amp; docs</div>";
+    ov.querySelector("#tourSkip").addEventListener("click", function () { endTour(false); });
+    var bk = ov.querySelector("#tourBack"); if (bk) bk.addEventListener("click", function () { tourStep--; renderTour(); });
+    ov.querySelector("#tourNext").addEventListener("click", function () { if (last) endTour(true); else { tourStep++; renderTour(); } });
+  }
+
+  function startTour() {
+    if (tourActive) return;
+    if (document.getElementById("pwOverlay").classList.contains("on")) return; // don't stack over forced password
+    tourActive = true; tourStep = 0; tourSteps = buildTourSteps();
+    var ov = document.getElementById("tour");
+    if (!ov) {
+      ov = document.createElement("div"); ov.className = "tour-overlay"; ov.id = "tour";
+      ov.innerHTML = '<div class="tour-card"></div>'; document.body.appendChild(ov);
+    }
+    ov.hidden = false; renderTour();
+    if (typeof track === "function") track("action", current, "tour_start");
+  }
+
+  function endTour(completed) {
+    tourActive = false; clearHighlight();
+    var ov = document.getElementById("tour"); if (ov) ov.hidden = true;
+    setTourSeen(true);
+    if (typeof track === "function") track("action", current, completed ? "tour_complete" : "tour_skip");
+  }
+
+  /* keyboard shortcuts (honest: only these are implemented) */
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "");
+    if (tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable)) return;
+    if (e.key === "?") { e.preventDefault(); go("help"); }
+    if (e.key === "Escape" && tourActive) endTour(false);
+  });
+
+  /* render help whenever the view is opened */
+  var _origGo = go;
+  // re-render help on entering the view (go() already routes; call render after)
+  document.getElementById("nav").addEventListener("click", function (e) {
+    if (e.target.closest('.nav-item[data-view="help"]')) setTimeout(renderHelp, 0);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "?") setTimeout(renderHelp, 0); });
+  window.addEventListener("hashchange", function () { if (current === "help") renderHelp(); });
+
 </script>
 </body>
 </html>
